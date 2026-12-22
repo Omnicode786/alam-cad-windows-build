@@ -66,6 +66,9 @@ mkdir -p "$ROOT"
 cmake --build "$BUILD" --parallel 2
 cmake --build "$BUILD" --parallel 2 --target qa_pcbnew
 cmake --install "$BUILD"
+# Needed for first use: the native source does not itself bundle standard design libraries.
+"$ROOT/venv/bin/python" -I -B alam-cad/linux/stage_libraries.py "$ROOT"
+"$ROOT/venv/bin/python" -I -B alam-cad/linux/stage_libraries.py "$ROOT" --verify-only
 export KICAD_CONFIG_HOME="$ROOT/test-config"
 mkdir -p "$KICAD_CONFIG_HOME"
 unset LD_LIBRARY_PATH  # configure.sh embeds relative ELF runtime paths.
@@ -102,3 +105,5 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/work/home \
 The native manager's executable is still named `kicad`; its manager and first-run display branding is ALAM CAD. The local MCP remains read-only. For its SDK smoke and optional journal configuration, see [MCP docs](alam-cad/mcp_stdio/README.md). Previous Linux proof was **three native translation units**, not a linked Ubuntu GUI; real ERC/DRC/parity was previously exercised with stock KiCad. Treat each freshly built fork executable and its tests as separate evidence. Keep the full logs and note skips distinctly. No fabrication or live-edit capability is implied.
 
 Windows CI source and the precise overlay manifest are under [Astra-Handoff/Windows-Cloud](Astra-Handoff/Windows-Cloud/). To reproduce the small Windows overlay on demand, run `python3 Astra-Handoff/Windows-Cloud/reproduce_release_overlay.py NEW_OUTPUT_DIRECTORY`; the helper reads Git blobs, validates all 31 source hashes, and will only write the expected ZIP/base64 into a new directory. The separate private CI branch already has its own inputs. None of these commands publish or start a CI run.
+
+[Linux validation evidence and reproducible component tests](Astra-Handoff/LINUX-PORTABILITY-VERIFICATION.md). The stock library helper fetches the exact symbols, footprints and templates shipped by the Windows recipe from official KiCad repositories; it stages into the private prefix, fixes versioned default table URIs, refuses to replace differing files, verifies 223 symbol-library entries and 155 footprint-library entries, and leaves optional large 3D model data out. It does not overwrite your personal library tables.
