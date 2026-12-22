@@ -18,8 +18,43 @@ function Space([int]$n){$v=(Get-Item -LiteralPath $root).PSDrive.Free; if($v -lt
 function Checkout([string]$url,[string]$rev,[string]$dir){
  Run git @('init','--quiet',$dir)
  Run git @('-C',$dir,'-c','gc.auto=0','fetch','--quiet','--no-tags','--depth=1',$url,$rev)
- Run git @('-C',$dir,'-c','core.autocrlf=false','-c','core.longpaths=true','checkout','--quiet','--detach','FETCH_HEAD')
+ if($rev -eq $up){
+   # The one upstream symlink points outside the checkout to a Linux CI absolute path.
+   # Preserve its exact Git blob as an inert text pointer on Windows, never follow it.
+   $links=@(git -C $dir ls-tree -r FETCH_HEAD | Where-Object {$_ -match '^120000 '})
+   if($LASTEXITCODE -ne 0 -or $links.Count -ne 1 -or $links[0] -notmatch '^120000 blob c4ee07d69e1d221a78751c577978fbeb01d13004\s+qa/tests/resources$'){throw 'Unexpected upstream symlink layout'}
+   Run git @('-C',$dir,'config','--local','core.symlinks','false')
+ }
+ # Match the proven public Windows dependency probe for the *vcpkg tool repo*.
+ # Other repos still get their pinned tracked content; .gitattributes can select host EOL.
+ $autocrlf=if($rev -eq $vcpkgVersion){'true'}else{'false'}
+ Run git @('-C',$dir,'config','--local','core.autocrlf',$autocrlf)
+ Run git @('-C',$dir,'-c','core.longpaths=true','checkout','--quiet','--detach','FETCH_HEAD')
  if ((git -C $dir rev-parse HEAD).Trim() -ne $rev){throw 'Pinned source mismatch'}
+ if($rev -eq $up){
+   $stub=Get-Item -LiteralPath "$dir/qa/tests/resources"
+   if(($stub.Attributes -band [IO.FileAttributes]::ReparsePoint) -or [IO.File]::ReadAllText($stub.FullName) -cne '/work/qa/resources' -or !(Test-Path -LiteralPath "$dir/qa/resources/windows/fonts" -PathType Container)){throw 'Expected inert QA resource pointer plus actual checked-in Windows resources'}
+ }
+}
+function Assert-PinnedText([string]$Repo,[string]$Revision,[string]$Rel,[string]$Expected,[string]$WindowsCopy='-'){
+ # git show must remain a byte stream, not a PowerShell text pipeline.
+ # Accept only whole-file LF or whole-file CRLF; do not silently repair mixed EOLs, BOMs, or payload changes.
+ @'
+import hashlib, pathlib, subprocess, sys
+repo, revision, rel, digest, output = sys.argv[1:]
+blob = subprocess.check_output(["git","-C",repo,"cat-file","blob",revision+":"+rel])
+def sha(data): return hashlib.sha256(data).hexdigest()
+if sha(blob) != digest.lower() or b"\r" in blob or b"\n" not in blob:
+    raise SystemExit("Unexpected pinned Git blob %s: %s" % (rel,sha(blob)))
+windows = blob.replace(b"\n", b"\r\n")
+disk = (pathlib.Path(repo) / rel).read_bytes()
+if disk != blob and disk != windows:
+    raise SystemExit("Unexpected checkout bytes %s: %s" % (rel,sha(disk)))
+if output != "-":
+    pathlib.Path(output).write_bytes(windows)
+print("Verified pinned Git and checkout bytes:", rel, "LF" if disk == blob else "CRLF")
+'@ | & python.exe -I - $Repo $Revision $Rel $Expected $WindowsCopy
+ if($LASTEXITCODE -ne 0){throw "Pinned text verification failed: $Rel"}
 }
 function MustExist([string]$base,[string[]]$paths){foreach($p in $paths){if(!(Test-Path -LiteralPath (Join-Path $base $p))){throw "Missing package member: $p"}}}
 $release=Join-Path $root 'delivery'
@@ -151,10 +186,7 @@ foreach($op in $reg.operations){foreach($f in @($op.paths)+@($op.tests)){if(!(Te
 # Verify BOTH byte forms, then let vcpkg compute/check every actual ABI itself.
 New-Item -ItemType Directory -Path "$job/triplets" | Out-Null
 $tfile=Join-Path $job 'triplets/x64-windows.cmake'
-Copy-Item -LiteralPath "$src/tools/custom_vcpkg_triplets/x64-windows.cmake" -Destination $tfile
-if((Get-FileHash -LiteralPath $tfile).Hash -ne 'f1197cdd4ae8651fee6f99c6dee808d6afd535d125bd234818441c320fc1edc2'){throw 'Unrecognized upstream triplet'}
-$windowsText=[IO.File]::ReadAllText($tfile).Replace("`r`n","`n").Replace("`n","`r`n")
-[IO.File]::WriteAllText($tfile,$windowsText,[Text.UTF8Encoding]::new($false))
+Assert-PinnedText $src $up 'tools/custom_vcpkg_triplets/x64-windows.cmake' 'f1197cdd4ae8651fee6f99c6dee808d6afd535d125bd234818441c320fc1edc2' $tfile
 if((Get-FileHash -LiteralPath $tfile).Hash -ne 'ea8165831374f113461b291848a8ac0301d89f80cb0b7c5f54789e89b476b6c6'){throw 'Triplet does not match official Windows checkout'}
 Run "$vcpkg/bootstrap-vcpkg.bat" @('-disableMetrics')
 # Exercise independent local native editing rules first; don't present this as live editor Undo.
@@ -194,8 +226,9 @@ try{
    $lib=Join-Path $job $l; Checkout "https://gitlab.com/kicad/libraries/$l.git" $libs[$l] $lib
    if($l -eq 'kicad-symbols'){
     # Preserve native CMake OUTPUT/DEPENDS/--table/install contract. One input root avoids cmd.exe 8191-byte limit.
-    $cm=Join-Path $lib 'CMakeLists.txt';$packer=Join-Path $lib 'tools/kicad_lib_pack.py'
-    if((Get-FileHash -LiteralPath $cm).Hash -ne '977599137f0e1666f5b0b0cbff8d3b792b08233980b1e2d49e7fcf93b42d7626' -or (Get-FileHash -LiteralPath $packer).Hash -ne 'd8143432d68dac80f1ec55eaae52d774939ad4c43d96a8a7e28f1ad98ed5c75b'){throw 'Unknown symbol library packaging recipe'}
+    $cm=Join-Path $lib 'CMakeLists.txt'
+    Assert-PinnedText $lib $libs[$l] 'CMakeLists.txt' '977599137f0e1666f5b0b0cbff8d3b792b08233980b1e2d49e7fcf93b42d7626'
+    Assert-PinnedText $lib $libs[$l] 'tools/kicad_lib_pack.py' 'd8143432d68dac80f1ec55eaae52d774939ad4c43d96a8a7e28f1ad98ed5c75b'
     $recipe=[IO.File]::ReadAllText($cm);$needle='--input ${input_libs}'
     if(([regex]::Matches($recipe,[regex]::Escape($needle))).Count -ne 1){throw 'Expected single symbol invocation'}
     [IO.File]::WriteAllText($cm,$recipe.Replace($needle,'--input "${CMAKE_CURRENT_SOURCE_DIR}"'),[Text.UTF8Encoding]::new($false))
