@@ -20,23 +20,34 @@ The repository's default branch is the independent Windows build job. This sourc
 
 Use a recent supported Ubuntu x86-64 build host (Ubuntu 24.04 LTS or newer is a candidate; this exact Ubuntu build has not been executed here). **Ubuntu 22.04 stock packages are not sufficient:** for example, [Jammy's libgit2 is 1.1](https://packages.ubuntu.com/jammy/amd64/libgit2-dev), but this source requires at least 1.5. Prefer an isolated newer build machine/container over swapping system libraries on 22.04; use the matching newer userspace to run the resulting ELF unless compatibility was tested. Configure is the authority; do not switch off core features to make it green.
 
-Inspect the checked-in `install-deps.sh` and [upstream build guide](https://dev-docs.kicad.org/en/build/linux/) first. On a **dedicated newer Ubuntu environment**, the following assembles the package list without executing the install script. First simulate the transaction and review missing packages, removals and disk usage. Only then install the reviewed dependencies. The package names must exist in the configured Ubuntu release/repositories; stop rather than silently dropping one.
+### Ubuntu 24.04 developer environment
+
+The package list is derived from KiCad's install-deps.sh, core CMake probes and shader tools. Documentation/deb-packaging-only tools are omitted. All listed packages were found in Ubuntu Noble's official amd64 main/universe indexes, including libgit2 1.7.2, wxWidgets 3.2.4, CMake 3.28.3, protobuf 3.21.12 and OpenCASCADE 7.6.3. Availability is not a compiled test. See [upstream Linux instructions](https://dev-docs.kicad.org/en/build/linux/).
 
 ```bash
-# Run these commands in Bash from the source root.
-mapfile -t deps < <(awk '/^  [a-z0-9]/ {print $1}' install-deps.sh)
-printf '%s\n' "${deps[@]}"
-extras=(git ninja-build gettext glslang-tools spirv-tools libvulkan-dev libpixman-1-dev
-        libharfbuzz-dev libfontconfig1-dev libfreetype-dev python3-venv xvfb xauth
-        libwayland-dev wayland-protocols libxkbcommon-dev libegl-dev libx11-xcb-dev)
+# Bash, from this checkout on a dedicated Ubuntu development machine.
+mapfile -t deps < alam-cad/linux/ubuntu-24.04-amd64.packages
 sudo apt-get update
-apt-get -s install --no-install-recommends "${deps[@]}" "${extras[@]}"
-# After you review the simulated transaction:
-sudo apt-get install --no-install-recommends "${deps[@]}" "${extras[@]}"
-cmake --version; c++ --version; ninja --version; wx-config --version; protoc --version
-pkg-config --atleast-version=1.5 libgit2
-command -v glslangValidator spirv-opt spirv-val
+apt-get -s install --no-install-recommends "${deps[@]}"
+# Only after reviewing the simulated changes and disk usage:
+sudo apt-get install --no-install-recommends "${deps[@]}"
 df -h "$PWD" "$HOME"
+```
+
+### Ubuntu 22.04 without replacing system libraries
+
+If Docker is already installed, build the provided Ubuntu 24.04 toolchain image. The context is only the small toolchain directory, not your repository. The source stays read-only, output belongs to your normal UID, and the container gets neither the host home nor Git credentials. The initial image and Python setup need network; Ubuntu apt package versions are not frozen.
+
+```bash
+# From the checkout on the Ubuntu 22.04 host:
+docker build -t alam-cad-noble-tools:local ./alam-cad/linux
+mkdir -p "$HOME/alam-container-work/home"
+docker run --rm -it --user "$(id -u):$(id -g)" -e HOME=/work/home \
+  --mount "type=bind,src=$PWD,dst=/src,readonly" \
+  --mount "type=bind,src=$HOME/alam-container-work,dst=/work" \
+  --workdir /src alam-cad-noble-tools:local bash
+# Inside this shell, follow the build/test block below.
+# Keep the same /work and /src paths to reopen the build in this image.
 ```
 
 The checkout is approximately 1.3 GiB of source before Git metadata. A full build additionally needs dependency packages, C++ objects, tests and staging space; do not size the build by the checkout alone. Do not install into `/usr` or overwrite your current KiCad.
@@ -49,17 +60,15 @@ SRC="$PWD"
 ROOT="$HOME/alam-work/$(git rev-parse --short=12 HEAD)"
 BUILD="$ROOT/build"; STAGE="$ROOT/stage"
 mkdir -p "$ROOT"
-python3 -m venv "$ROOT/venv"
-"$ROOT/venv/bin/python" -m pip install -r "$SRC/qa/tests/requirements.txt" -r "$SRC/alam-cad/mcp_stdio/requirements.txt"
-cmake -S "$SRC" -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release \
-  -DCMAKE_INSTALL_PREFIX="$STAGE" -DKICAD_BUILD_I18N=ON -DKICAD_BUILD_QA_TESTS=ON \
-  -DALAM_CAD_ENABLE_EDIT_REHEARSAL_QA=ON -DPYTHON_EXECUTABLE="$ROOT/venv/bin/python"
+# Once per clean venv. Will not overwrite an existing environment.
+./alam-cad/linux/prepare-venv.sh "$ROOT/venv"
+./alam-cad/linux/configure.sh "$ROOT" "$ROOT/venv/bin/python"
 cmake --build "$BUILD" --parallel 2
 cmake --build "$BUILD" --parallel 2 --target qa_pcbnew
 cmake --install "$BUILD"
 export KICAD_CONFIG_HOME="$ROOT/test-config"
 mkdir -p "$KICAD_CONFIG_HOME"
-export LD_LIBRARY_PATH="$STAGE/lib:$STAGE/lib/kicad${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+unset LD_LIBRARY_PATH  # configure.sh embeds relative ELF runtime paths.
 "$STAGE/bin/kicad-cli" version --format commit
 ctest --test-dir "$BUILD" -N
 # Automated tests may need their own executables. Inspect discovery and build those targets.
@@ -70,6 +79,24 @@ export ALAM_NATIVE_KICAD_CLI="$STAGE/bin/kicad-cli"
 "$ROOT/venv/bin/python" -I -B "$SRC/alam-cad/mcp_stdio/test_native_stdio.py"
 # On a desktop with a graphical session:
 "$STAGE/bin/kicad"
+```
+
+The checkout now uses a relative `qa/tests/resources → ../resources` symlink so real QA resources resolve wherever you clone. The Linux configuration sets an ELF runtime search path because the diagnostic worker deliberately clears inherited `LD_LIBRARY_PATH`. The Python 3.12 x86-64 requirements select a single checked PyPI hash per artifact. Only `diffimg`, an image-test dependency, lacks a wheel; its checked source archive is built with separately hash-pinned setuptools and wheel.
+
+A Docker shell without a display is for headless builds and Xvfb tests. Run a binary built against Noble userspace inside that userspace, not directly on untested Jammy libc. On a Wayland desktop, you can opt in to share only the display socket (no global X11 access, home mount or privileged container). This display/GPU path has not been tested on your PC:
+
+```bash
+# Host, after building in the container.
+: "${WAYLAND_DISPLAY:?Requires an active Wayland desktop}"
+case "$WAYLAND_DISPLAY" in */*) echo 'Expected a Wayland socket name, not a path'; exit 1;; esac
+test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
+REV=$(git rev-parse --short=12 HEAD)
+docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/work/home \
+  -e WAYLAND_DISPLAY=/tmp/alam-wayland -e GDK_BACKEND=wayland -e XDG_RUNTIME_DIR=/tmp/alam-runtime \
+  --tmpfs "/tmp/alam-runtime:rw,nosuid,nodev,mode=0700,uid=$(id -u),gid=$(id -g)" \
+  --mount "type=bind,src=$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY,dst=/tmp/alam-wayland,readonly" \
+  --mount "type=bind,src=$HOME/alam-container-work,dst=/work" \
+  alam-cad-noble-tools:local "/work/home/alam-work/$REV/stage/bin/kicad"
 ```
 
 The native manager's executable is still named `kicad`; its manager and first-run display branding is ALAM CAD. The local MCP remains read-only. For its SDK smoke and optional journal configuration, see [MCP docs](alam-cad/mcp_stdio/README.md). Previous Linux proof was **three native translation units**, not a linked Ubuntu GUI; real ERC/DRC/parity was previously exercised with stock KiCad. Treat each freshly built fork executable and its tests as separate evidence. Keep the full logs and note skips distinctly. No fabrication or live-edit capability is implied.
