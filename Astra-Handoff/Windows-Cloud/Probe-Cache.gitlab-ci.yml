@@ -1,0 +1,19 @@
+# In a private PROBE-ONLY project checkout upload only Probe-Cache.ps1 and this YAML.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_PROJECT_VISIBILITY == "private" && $ALAM_INCLUDED_ONLY == "verified"'
+    - when: never
+
+measure_upstream_cache:
+  tags: [saas-windows-medium-amd64]
+  timeout: 30 minutes
+  interruptible: true
+  retry: 0
+  script:
+    - powershell.exe -NoProfile -NonInteractive -File .\Probe-Cache.ps1
+  artifacts:
+    access: maintainer
+    when: on_success
+    expire_in: 1 day
+    paths: [probe.json]
+

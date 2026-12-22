@@ -1,0 +1,3093 @@
+{
+  "schema_version": "0.1.0",
+  "product": "ALAM CAD",
+  "source_revision": "1f667ac525d6b29f66e28f75daefec7ee619c571",
+  "coverage": "initial, not exhaustive",
+  "verification": {
+    "source_and_test_paths": "checked against revision and working tree",
+    "current_api": "source inspection only",
+    "tests": "related checked-in test paths, not executions",
+    "proposed_api": "not available tools"
+  },
+  "operations": [
+    {
+      "id": "analysis.transmission-line",
+      "title": "Analyze and synthesize transmission line dimensions",
+      "paths": [
+        "pcb_calculator/transline/microstrip.cpp",
+        "pcb_calculator/transline/stripline.cpp",
+        "common/transline_calculations/microstrip.cpp",
+        "common/transline_calculations/stripline.cpp",
+        "common/transline_calculations/transline_calculation_base.cpp"
+      ],
+      "symbols": [
+        "MICROSTRIP_UI::calcAnalyze",
+        "STRIPLINE_UI::calcSynthesize"
+      ],
+      "dependencies": [
+        "stackup.physical-laminate",
+        "approved impedance and tolerance targets"
+      ],
+      "data_models": [
+        "dielectric model",
+        "frequency",
+        "conductor/dielectric geometry",
+        "Z0"
+      ],
+      "algorithms": [
+        "PCB calculator delegates analysis/synthesis to native geometry-specific electrical models; preserve model selection, units and assumptions."
+      ],
+      "current_api": [
+        "Native calculator UI/C++ code; no dedicated transmission-line MCP operation or supported IPC calculation endpoint established."
+      ],
+      "proposed_api": [
+        "Typed calculation record with model, input provenance, valid ranges, quantities and tolerances."
+      ],
+      "tests": [
+        "qa/tests/common/transline_calculations/test_transline_roundtrip.cpp",
+        "qa/tests/common/transline_calculations/test_coupled_stripline.cpp"
+      ],
+      "verification_notes": [
+        "Analytic line impedance estimates do not sign off board timing/SI, rail integrity or manufacturability.",
+        "Known model vectors and analysis/synthesis round trips pass; cross-check an approved stackup and record limits before assigning rules.",
+        "Pinned source inspection; related tests are pointers, not new test executions."
+      ]
+    },
+    {
+      "id": "api.cli-jobs",
+      "title": "CLI commands, KIWAY dispatcher and jobsets",
+      "paths": [
+        "kicad/kicad_cli.cpp",
+        "kicad/cli/command_jobset_run.cpp",
+        "kicad/cli/command_pcb_drc.cpp",
+        "kicad/cli/command_sch_erc.cpp",
+        "common/jobs/jobset.h",
+        "common/jobs/job_dispatcher.cpp",
+        "pcbnew/pcbnew_jobs_handler.cpp",
+        "eeschema/eeschema_jobs_handler.cpp"
+      ],
+      "symbols": [
+        "JOBSET",
+        "JOB_DISPATCHER",
+        "CLI::PCB_DRC_COMMAND",
+        "KIWAY::ProcessJob",
+        "PCBNEW_JOBS_HANDLER::JobExportDrc",
+        "EESCHEMA_JOBS_HANDLER::JobSchErc"
+      ],
+      "dependencies": [
+        "io.project-settings",
+        "kicad-cli runtime",
+        "PCB and schematic module registration",
+        "saved design files"
+      ],
+      "data_models": [
+        "typed job parameters",
+        ".kicad_jobset",
+        "job status, diagnostics and output files",
+        "saved project revision"
+      ],
+      "algorithms": [
+        "Parse fixed CLI subcommands and forward typed jobs to the relevant KIWAY face/destination",
+        "A jobset runs configured jobs and destinations"
+      ],
+      "current_api": [
+        "kicad-cli version/help, jobset run, pcb drc and sch erc; JSON reports; exit 5 signals reported violations with --exit-code-violations"
+      ],
+      "proposed_api": [
+        "cli.discover and checks.run could provide a version-aware argv allowlist and distinguish violations from process failure; forbid arbitrary shell execution"
+      ],
+      "tests": [
+        "qa/tests/cli/test_common.py",
+        "qa/tests/cli/test_pcb.py",
+        "qa/tests/cli/test_sch.py"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "api.ipc-editor",
+      "title": "Typed PCB/schematic inspection and edit transactions",
+      "paths": [
+        "api/proto/common/commands/editor_commands.proto",
+        "api/proto/board/board_commands.proto",
+        "api/proto/schematic/schematic_commands.proto",
+        "common/api/api_handler_editor.cpp",
+        "pcbnew/api/api_handler_pcb.cpp",
+        "pcbnew/api/api_handler_board.cpp",
+        "eeschema/api/api_handler_sch.cpp"
+      ],
+      "symbols": [
+        "BeginCommit",
+        "EndCommit",
+        "API_HANDLER_EDITOR::handleBeginCommit",
+        "API_HANDLER_EDITOR::handleEndCommit",
+        "API_HANDLER_BOARD::handleGetStackup",
+        "API_HANDLER_SCH::handleGetSchematicHierarchy",
+        "API_HANDLER_SCH::handleGetSchematicNetlist"
+      ],
+      "dependencies": [
+        "api.ipc-runtime",
+        "active document context",
+        "editor object model and undo commit support"
+      ],
+      "data_models": [
+        "document identifiers",
+        "UUID item identifiers",
+        "typed item payloads",
+        "per-item status",
+        "commit ID"
+      ],
+      "algorithms": [
+        "Use explicit document identity and group supported changes into commit sessions",
+        "Inspect each result; an OK outer response can contain no successful item mutation"
+      ],
+      "current_api": [
+        "Typed PCB IPC in 9/10; expanded schematic commands verified on development HEAD, not in stable 10.x"
+      ],
+      "proposed_api": [
+        "edits.preview/apply should require a matching document revision, surface per-item outcomes, and separately confirm commit and save"
+      ],
+      "tests": [
+        "qa/tests/api/test_api_handler_pcb.cpp",
+        "qa/tests/eeschema/test_sch_api_handler.cpp",
+        "qa/tests/eeschema/test_sch_api_proto.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "api.ipc-jobs",
+      "title": "Typed IPC export and background task interfaces",
+      "paths": [
+        "api/proto/board/board_jobs.proto",
+        "api/proto/schematic/schematic_jobs.proto",
+        "api/proto/common/types/jobs.proto",
+        "api/proto/common/tasks.proto",
+        "common/api/api_task_scheduler.cpp",
+        "pcbnew/api/api_handler_pcb.cpp",
+        "pcbnew/api/api_handler_pcb_tasks.cpp",
+        "eeschema/api/api_handler_sch.cpp",
+        "eeschema/api/api_handler_sch_tasks.cpp"
+      ],
+      "symbols": [
+        "RunBoardJobExportGerbers",
+        "RunBoardJobExportDrill",
+        "RunSchematicJobExportNetlist",
+        "RunJobResponse",
+        "API_HANDLER_PCB::handleRunBoardJobExportGerbers",
+        "API_HANDLER_SCH::handleRunSchematicJobExportNetlist"
+      ],
+      "dependencies": [
+        "api.ipc-runtime",
+        "registered editor-specific handlers",
+        "KiCad job dispatch and task scheduler"
+      ],
+      "data_models": [
+        "job settings, report and output paths",
+        "task IDs and status",
+        "active document/job context"
+      ],
+      "algorithms": [
+        "Translate typed IPC requests into KiCad jobs",
+        "Treat long-running task state separately from direct job-result responses"
+      ],
+      "current_api": [
+        "Development HEAD registers typed plot/export commands and task APIs; on 9/10 use CLI for export"
+      ],
+      "proposed_api": [
+        "jobs.submit should discover support, bind outputs to the intended design revision and distinguish submitted/running/completed states"
+      ],
+      "tests": [
+        "qa/tests/api/test_api_jobs.cpp",
+        "qa/tests/api/test_api_tasks.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "api.ipc-plugins",
+      "title": "External action plugin registration and process launch",
+      "paths": [
+        "common/api/api_plugin.cpp",
+        "common/api/api_plugin_manager.cpp",
+        "common/api/python_manager.cpp",
+        "api/proto/common/commands/editor_commands.proto"
+      ],
+      "symbols": [
+        "API_PLUGIN",
+        "API_PLUGIN_MANAGER",
+        "PYTHON_MANAGER"
+      ],
+      "dependencies": [
+        "api.ipc-runtime",
+        "plugin manifest and action scopes",
+        "external Python interpreter or standalone executable"
+      ],
+      "data_models": [
+        "plugin metadata and declared actions",
+        "launch arguments",
+        "instance socket and token environment"
+      ],
+      "algorithms": [
+        "Read action metadata, register actions for supported editor scopes, then launch an external process with the intended instance context",
+        "Python plugin dependencies use a plugin environment; legacy SWIG is distinct"
+      ],
+      "current_api": [
+        "KiCad IPC action plugins, PCB editor in 9/10; development adds schematic plugin support"
+      ],
+      "proposed_api": [
+        "Offer only a scoped action manifest and documented installation; do not install external plugins or change project state automatically"
+      ],
+      "tests": [
+        "qa/tests/api/test_api_run_action.cpp",
+        "qa/tests/api/test_api_e2e.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "api.ipc-runtime",
+      "title": "IPC wire envelope, transport and headless lifecycle",
+      "paths": [
+        "api/proto/common/envelope.proto",
+        "api/proto/common/commands/base_commands.proto",
+        "common/api/api_server.cpp",
+        "common/api/api_client.cpp",
+        "common/api/api_handler_common.cpp",
+        "kicad/cli/command_api_server.cpp"
+      ],
+      "symbols": [
+        "KICAD_API_SERVER::handleApiRequestString",
+        "KICAD_API_SERVER::handleApiEvent",
+        "API_HANDLER_COMMON::handleGetVersion",
+        "CLI::API_SERVER_COMMAND::doPerform"
+      ],
+      "dependencies": [
+        "protobuf wire schemas",
+        "NNG local IPC transport",
+        "running supported KiCad GUI or development headless server",
+        "registered handlers"
+      ],
+      "data_models": [
+        "request/reply envelope",
+        "document identity",
+        "ApiStatusCode",
+        "server version"
+      ],
+      "algorithms": [
+        "Connect explicitly to an intended local instance, dispatch typed messages and return structured statuses",
+        "Distinguish busy/unknown commands from success, bound client retry, and do not replay uncertain mutations"
+      ],
+      "current_api": [
+        "KiCad 9/10 IPC requires a running GUI; kicad-cli api-server is verified only at development HEAD"
+      ],
+      "proposed_api": [
+        "ipc.capabilities should negotiate reachable commands, runtime mode and version against an explicitly selected local endpoint"
+      ],
+      "tests": [
+        "qa/tests/api/test_api_e2e.cpp",
+        "qa/tests/api/test_api_proto.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "build.ci-governance",
+      "title": "Build/test/report CI and contribution checks",
+      "paths": [
+        ".gitlab-ci.yml",
+        ".gitlab/Fedora-Linux-CI.yml",
+        ".gitlab/Windows-CI.yml",
+        ".gitlab/macOS-CI.yml",
+        ".gitlab/Ubuntu-20.04-CI.yml",
+        ".gitlab/templates.yml",
+        ".gitlab/source_checks.yml",
+        ".gitlab/mr_formatting.yml",
+        ".gitlab/CODEOWNERS",
+        "tools/check_wxassert_null.sh",
+        "tools/check_wxlogdebug.sh",
+        "tools/check_coding.sh",
+        ".github/workflows/lockdown.yml"
+      ],
+      "symbols": [
+        "win64_build",
+        ".unit_test",
+        "fedora_qa_kicad",
+        "test_formatting",
+        "check_wxlogdebug",
+        "check_wxassert_null"
+      ],
+      "dependencies": [
+        "GitLab CI and branch/namespace-dependent runners/images",
+        "PowerShell/MSVC/Ninja/vcpkg on Windows; Ninja/CTest/Boost.Test/pytest on Fedora"
+      ],
+      "data_models": [
+        "build/test/report jobs, compilation logs, JUnit artifacts, build cache, merge-base diff"
+      ],
+      "algorithms": [
+        "Windows job source defines compilation and log artifact, not CTest; Fedora uses split build/test/report with per-suite regex; MR formatting is allowed to fail; source-check jobs inspect additions against previous tip/merge base, skipping if unavailable by design"
+      ],
+      "current_api": [
+        "CI configuration only; no run verified for this SHA; CODEOWNERS gives reviewer suggestions, not required approvals",
+        "GitHub mirror's only tracked workflow .github/workflows/lockdown.yml redirects a newly opened PR to official GitLab; it is not build or test coverage"
+      ],
+      "proposed_api": [
+        "Own sidecar build/QA workflow: set exact regexes, nonempty CTest gate, pass/skip/fail counts, upload config+runtime evidence, protect publishing separately"
+      ],
+      "tests": [],
+      "verification_notes": [
+        "Static evidence: Fedora matrix retains python while qa/tests/CMakeLists.txt does not register qa_python; generic ctest -R qa_${TEST} has unanchored matching and no --no-tests=error; inspect actual suites before claiming coverage. No CI job executed"
+      ]
+    },
+    {
+      "id": "build.native-configuration",
+      "title": "CMake build graph and platform dependencies",
+      "paths": [
+        "CMakeLists.txt",
+        "CMakePresets.json.sample",
+        "vcpkg.json",
+        "vcpkg-configuration.json",
+        "tools/custom_vcpkg_triplets/x64-windows.cmake",
+        "install-deps.sh",
+        "cmake/FindwxWidgets.cmake",
+        "cmake/Findngspice.cmake"
+      ],
+      "symbols": [
+        "CMAKE_CXX_STANDARD",
+        "CMAKE_EXPORT_COMPILE_COMMANDS",
+        "KICAD_BUILD_QA_TESTS",
+        "KICAD_SPICE_QA",
+        "KICAD_USE_CMAKE_FINDPROTOBUF",
+        "KICAD_BUILD_I18N",
+        "KICAD_USE_PCH",
+        "msvc-win64-debug",
+        "win64-debug"
+      ],
+      "dependencies": [
+        "C++20; root CMake ordinary 3.22, explicit MSVC branch 3.28.1; sample preset schema 9 needs CMake 3.30+",
+        "Windows MSVC/Ninja and vcpkg manifest; Linux GCC/GTK development packages",
+        "wxWidgets >=3.2 with webview and gl; Boost >=1.71 and Boost.Test for QA; GLM >=0.9.8; Cairo >=1.12; Pixman >=0.30; libgit2 >=1.5; SQLite3; Freetype (>=2.11.1 on MSVC), HarfBuzz, Fontconfig, zlib/zstd, curl, OpenGL, ngspice, NNG, Python interpreter >=3.6, Protobuf >=3.15 plus appropriate protoc, and OpenCASCADE",
+        "OpenCASCADE check is VERSION_LESS 7.5.0 even though its failure diagnostic says requires 7.6.0; do not infer installed version from either",
+        "Windows manifest pins glm 0.9.9.8#2, wxwidgets-34 3.4.0, ngspice 47#0, protobuf 6.33.4#2; Vulkan headers have Windows condition; glslang and SPIR-V tools are host tools",
+        "manifest baseline Microsoft 15b12b99a227d51e21c86dffd40385439eac87a0 / KiCad f486d2957fa7dd138c8e0c3f2fbbd513f7c3f3ec; tool commit is a separate packaging input"
+      ],
+      "data_models": [
+        "CMakeCache.txt (actual selected compiler/versions/options; absent in checked tree)",
+        "vcpkg registries, overrides, triplet and features",
+        "build-time version and platform checks"
+      ],
+      "algorithms": [
+        "Select platform/compiler-specific targets and flags; detect dependencies; try Protobuf config then FindProtobuf fallback; export compile commands under supporting generators"
+      ],
+      "current_api": [
+        "CMake configure/build/install, Ninja, vcpkg manifest restore; not runtime IPC/MCP",
+        "CMake defaults: Release, QA ON, SPICE QA ON, translations OFF; not an observed local configuration"
+      ],
+      "proposed_api": [
+        "Separate toolchain preflight with no installation side effects; return prerequisites and source/build/runtime version separately"
+      ],
+      "tests": [],
+      "verification_notes": [
+        "Check command visibility, toolchain and ABI selection, enumerate CMake configure/build/test presets and CTest suites; build in isolated adequately sized environment; no native configure/build performed"
+      ]
+    },
+    {
+      "id": "build.release-and-licensing",
+      "title": "Staging, packaging and source/license boundaries",
+      "paths": [
+        "CMakeLists.txt",
+        "signing/CMakeLists.txt",
+        "cmake/InstallSteps/InstallMacOS.cmake",
+        "cmake/InstallSteps/SignMacOS.cmake",
+        "LICENSE",
+        "LICENSE.README",
+        "api/proto/common/commands/editor_commands.proto"
+      ],
+      "symbols": [
+        "CMAKE_INSTALL_PREFIX",
+        "KICAD_INSTALL_DEMOS",
+        "KICAD_INSTALL_DEV",
+        "KICAD_WIN32_INSTALL_PDBS",
+        "KICAD_WIN32_VERIFY_CODESIGN"
+      ],
+      "dependencies": [
+        "Platform-specific packaging repositories and signing tools outside this source tree",
+        "Declared GPLv3-or-later combined suite, file-specific third-party terms"
+      ],
+      "data_models": [
+        "source checkout versus configured build versus staged prefix versus distributable package",
+        "independent libraries and Python binding license boundaries; packaged notices and corresponding source"
+      ],
+      "algorithms": [
+        "CMake installs target/resources to a staged prefix; official platform packaging uses a separate workflow; binary staging does not establish clean-machine install or signing"
+      ],
+      "current_api": [
+        "cmake --install",
+        "Windows builder https://gitlab.com/kicad/packaging/kicad-win-builder is a packaging repository, not the local developer entry point"
+      ],
+      "proposed_api": [
+        "No MCP publish action in MVP; produce local release manifest only, with tested OS, source revision and dependencies"
+      ],
+      "tests": [],
+      "verification_notes": [
+        "Clean-machine launch/load CLI and editor, resolve DLLs/resources/project library tables, install/uninstall and verify corresponding source/notices; not run"
+      ]
+    },
+    {
+      "id": "build.version-provenance",
+      "title": "Source identity and generated build version",
+      "paths": [
+        "CMakeLists.txt",
+        "cmake/KiCadVersion.cmake",
+        "cmake/CreateGitVersionHeader.cmake",
+        "cmake/KiCadFullVersion.cmake",
+        "cmake/BuildSteps/WriteVersionHeader.cmake",
+        "kicad/cli/command_version.cpp",
+        "common/build_version.cpp",
+        "include/build_version.h"
+      ],
+      "symbols": [
+        "KICAD_SEMANTIC_VERSION",
+        "create_git_version_header",
+        "KICAD_VERSION_FULL",
+        "KICAD_VERSION_EXTRA",
+        "KICAD_GIT_REV",
+        "KICAD_COMMIT_HASH",
+        "CLI::VERSION_COMMAND::doPerform",
+        "GetMajorMinorPatchVersion",
+        "GetCommitHash",
+        "GetVersionInfoData"
+      ],
+      "dependencies": [
+        "CMake",
+        "Git (use archive fallback when unavailable)"
+      ],
+      "data_models": [
+        "semantic fallback version, git describe string, full SHA, first-parent revision count, commit date, optional user suffix"
+      ],
+      "algorithms": [
+        "Git describe --dirty overrides archive fallback when successful; separately captures full SHA, first-parent count and commit date; formats generated text/header"
+      ],
+      "current_api": [
+        "kicad-cli version --format plain / commit / about (source-defined; no local executable verified); plain is major/minor/patch, commit is compiled SHA, about is formatted build info",
+        "git describe --dirty observed 11.0.0-rc1-342-g1f667ac525; first-parent count 57092; fallback 11.0.0-rc1"
+      ],
+      "proposed_api": [
+        "toolchain.probe (proposed MCP read-only diagnostic): distinguish source, configured, built, and installed/runtime versions"
+      ],
+      "tests": [],
+      "verification_notes": [
+        "Re-run git describe --dirty and git rev-list --count --first-parent HEAD; compare generated header with kicad-cli version --format commit and --format about after a successful build; no build run"
+      ]
+    },
+    {
+      "id": "edit.action_dispatch",
+      "title": "Normal UI command dispatch and remote RunAction",
+      "paths": [
+        "include/tool/tool_action.h",
+        "common/tool/action_manager.cpp",
+        "common/tool/tool_dispatcher.cpp",
+        "common/tool/tool_manager.cpp",
+        "api/proto/common/commands/editor_commands.proto",
+        "pcbnew/api/api_handler_board.cpp"
+      ],
+      "symbols": [
+        "ACTION_MANAGER::RegisterAction",
+        "ACTION_MANAGER::UpdateHotKeys",
+        "TOOL_DISPATCHER::DispatchWxEvent",
+        "TOOL_MANAGER::ProcessEvent",
+        "TOOL_MANAGER::DispatchHotKey",
+        "API_HANDLER_BOARD::handleRunAction"
+      ],
+      "dependencies": [
+        "UI events",
+        "action registry",
+        "editor mode",
+        "tool state",
+        "Protobuf IPC"
+      ],
+      "data_models": [
+        "TOOL_ACTION",
+        "TOOL_EVENT",
+        "RunAction",
+        "RunActionStatus"
+      ],
+      "algorithms": [
+        "Translate wx and hotkey events into tool events, dispatch according to editor scope and activation; IPC board RunAction can check headless state and return success or invalid action."
+      ],
+      "current_api": [
+        "Board RunAction is a real registered IPC call at this revision. It is not a typed API for all menu items, nor an operation result confirming a domain edit."
+      ],
+      "proposed_api": [
+        "actions.list_safe per document and mode, stable machine IDs with argument schema, declared UI activation/side effects, semantic completion results; keep raw arbitrary actions out of agent-facing defaults."
+      ],
+      "tests": [
+        "qa/tests/api/test_api_run_action.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "edit.footprint_workspace",
+      "title": "Footprint Editor workspace and library item tabs",
+      "paths": [
+        "pcbnew/footprint_edit_frame.cpp",
+        "pcbnew/menubar_footprint_editor.cpp",
+        "pcbnew/footprint_editor_tab_context.h",
+        "pcbnew/api/api_handler_footprint.cpp"
+      ],
+      "symbols": [
+        "FOOTPRINT_EDIT_FRAME::OpenPart",
+        "FOOTPRINT_EDIT_FRAME::activateFootprintTab",
+        "FOOTPRINT_EDIT_FRAME::installFootprintTabBoard",
+        "FOOTPRINT_EDITOR_TAB_CONTEXT",
+        "API_HANDLER_FOOTPRINT::handleOpenLibraryItem"
+      ],
+      "dependencies": [
+        "footprint library adapter",
+        "PCB board model",
+        "wxWidgets",
+        "editor tab infrastructure"
+      ],
+      "data_models": [
+        "FOOTPRINT",
+        "LIB_ID",
+        "FOOTPRINT_EDITOR_TAB_CONTEXT",
+        "single-footprint board holder"
+      ],
+      "algorithms": [
+        "Open footprint by library ID; switch to active tab's footprint-holder board with its view/dirty state; avoid confusing library edits with placed board-instance changes."
+      ],
+      "current_api": [
+        "API_HANDLER_FOOTPRINT registers OpenLibraryItem, GetOpenDocuments and SaveDocument; enumerate supported item editing separately."
+      ],
+      "proposed_api": [
+        "footprint.open_definition(library_id), footprint.preview_changes(document, revision), footprint.save_definition with explicit target library; no implicit board-wide library refresh."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_footprint_editor_tabs.cpp",
+        "qa/tests/pcbnew/test_footprint_load_save.cpp",
+        "qa/tests/common/test_editor_tabs_panel.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "edit.ipc_transactions",
+      "title": "IPC staged commit lifecycle",
+      "paths": [
+        "api/proto/common/commands/editor_commands.proto",
+        "common/api/api_handler_editor.cpp",
+        "include/api/api_handler_editor.h",
+        "eeschema/api/api_handler_sch.cpp",
+        "pcbnew/api/api_handler_board.cpp"
+      ],
+      "symbols": [
+        "API_HANDLER_EDITOR::handleBeginCommit",
+        "API_HANDLER_EDITOR::handleEndCommit",
+        "API_HANDLER_EDITOR::getCurrentCommit",
+        "BeginCommit",
+        "EndCommit",
+        "CommitAction"
+      ],
+      "dependencies": [
+        "public IPC",
+        "client identity within editor handler",
+        "domain commits",
+        "serialized GUI processing"
+      ],
+      "data_models": [
+        "commit KIID",
+        "client name",
+        "document target",
+        "COMMIT",
+        "CommitAction"
+      ],
+      "algorithms": [
+        "Allocate one staged commit for the handler/client scope. CMA_COMMIT validates the returned ID before pushing; CMA_DROP reverts the active commit for that client without requiring the ID so a client can recover from losing it. Before 11.0, unheaded requests default to PCB. Do not infer cross-document or cross-host atomicity."
+      ],
+      "current_api": [
+        "BeginCommit and EndCommit are implemented; explicit transaction action is part of the existing IPC. Revision CAS, preflight and idempotent replay are proposed capabilities, not claims."
+      ],
+      "proposed_api": [
+        "mcp.txn.begin/preflight/commit/cancel with explicit effect plan, write scope, revision check, idempotency key and audit record; document and test conflict cases and drop cleanup."
+      ],
+      "tests": [
+        "qa/tests/api/test_api_handler_pcb.cpp",
+        "qa/tests/api/test_api_pcb_annotation.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "edit.pcb_place_footprint",
+      "title": "Place a library footprint directly on the PCB",
+      "paths": [
+        "pcbnew/menubar_pcb_editor.cpp",
+        "pcbnew/tools/pcb_actions.cpp",
+        "pcbnew/tools/board_editor_control.cpp",
+        "pcbnew/board_commit.cpp",
+        "pcbnew/api/api_handler_pcb.cpp"
+      ],
+      "symbols": [
+        "PCB_ACTIONS::placeFootprint",
+        "BOARD_EDITOR_CONTROL::PlaceFootprint",
+        "SelectFootprintFromLibrary",
+        "BOARD_COMMIT::Push"
+      ],
+      "dependencies": [
+        "PCB Editor",
+        "footprint library resolution",
+        "board selection",
+        "commit and undo"
+      ],
+      "data_models": [
+        "FOOTPRINT",
+        "LIB_ID",
+        "PCB position and orientation"
+      ],
+      "algorithms": [
+        "Choose library footprint when no prepared item was supplied; stage BOARD_COMMIT::Add on preview and push on confirm, normalize orientation and position. Does not by itself bind a schematic symbol."
+      ],
+      "current_api": [
+        "Native Place Footprints action (default A); registered item creation/footprint library requests provide distinct machine-operated paths and must be validated by item type."
+      ],
+      "proposed_api": [
+        "pcb.place_footprint(document, lib_id, transform, expected_revision, dry_run) with a typed part, deterministic returned ID and explicit schematic linkage status."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_footprint.cpp",
+        "qa/tests/pcbnew/test_board_commit.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "edit.pcb_transactions",
+      "title": "Board transactions, derived updates and undo/redo",
+      "paths": [
+        "common/commit.cpp",
+        "pcbnew/board_commit.cpp",
+        "pcbnew/undo_redo.cpp",
+        "pcbnew/tools/pcb_control.cpp",
+        "pcbnew/board.cpp"
+      ],
+      "symbols": [
+        "BOARD_COMMIT::Push",
+        "BOARD_COMMIT::Revert",
+        "BOARD_COMMIT::RevertToCheckpoint",
+        "PCB_CONTROL::Undo",
+        "PCB_CONTROL::Redo",
+        "PCB_BASE_EDIT_FRAME::RestoreCopyFromUndoList"
+      ],
+      "dependencies": [
+        "BOARD",
+        "CONNECTIVITY_DATA",
+        "undo and redo buffers",
+        "tool state",
+        "view"
+      ],
+      "data_models": [
+        "BOARD_COMMIT",
+        "BOARD_ITEM",
+        "PICKED_ITEMS_LIST",
+        "board changes and undo snapshot"
+      ],
+      "algorithms": [
+        "Stage mutations; on push reconcile model/view/connectivity and store undo snapshot unless flags dictate otherwise; restore and notify on undo, or revert before push."
+      ],
+      "current_api": [
+        "Public BeginCommit/EndCommit and typed board CRUD provide a machine transaction path; relevant board GUI undo/redo actions are separate from EndCommit dropping staged changes."
+      ],
+      "proposed_api": [
+        "transaction.preview/apply with model semantic diff, document revision CAS and one undo step; post-check report scoped to affected items and hard rollback behavior tested."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_board_commit.cpp",
+        "qa/tests/common/test_commit.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "edit.pcb_workspace",
+      "title": "PCB Editor workspace, view panes and selection",
+      "paths": [
+        "pcbnew/pcb_edit_frame.cpp",
+        "pcbnew/menubar_pcb_editor.cpp",
+        "pcbnew/files.cpp",
+        "pcbnew/board.h",
+        "pcbnew/widgets/appearance_controls.cpp",
+        "pcbnew/api/api_handler_board.cpp"
+      ],
+      "symbols": [
+        "PCB_EDIT_FRAME::setupTools",
+        "BOARD",
+        "PCB_DRAW_PANEL_GAL",
+        "API_HANDLER_BOARD::handleGetSelection",
+        "API_HANDLER_BOARD::handleGetActiveLayer",
+        "API_HANDLER_BOARD::handleSetVisibleLayers"
+      ],
+      "dependencies": [
+        "PCB Editor",
+        "wxWidgets/wxAUI",
+        "common action framework",
+        "board model",
+        "public IPC"
+      ],
+      "data_models": [
+        "BOARD",
+        "EDA pane state",
+        "PCB_LAYER_ID",
+        "board selection"
+      ],
+      "algorithms": [
+        "Build central canvas and dock appearance, search, constraints, net inspector, properties and selection filters. Resolve typed viewport selection separately from persistent model queries."
+      ],
+      "current_api": [
+        "GetOpenDocuments via API_HANDLER_PCB; GetSelection, FocusOnItems, Get/SetActiveLayer and Get/SetVisibleLayers via API_HANDLER_BOARD. View state is not board fabrication configuration."
+      ],
+      "proposed_api": [
+        "pcb.describe_workspace(document) reports UI viewport state separately from persisted layer/stack-up and model state; allow focus of a typed item ID without selecting or mutating the board unless requested."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_active_layer_update.cpp",
+        "qa/tests/pcbnew/test_cross_probe_selection.cpp",
+        "qa/tests/api/test_api_handler_pcb.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "edit.schematic_place_symbol",
+      "title": "Place a library symbol on a schematic sheet",
+      "paths": [
+        "eeschema/menubar.cpp",
+        "eeschema/tools/sch_actions.cpp",
+        "eeschema/tools/sch_drawing_tools.cpp",
+        "eeschema/sch_commit.cpp",
+        "eeschema/api/api_handler_sch.cpp"
+      ],
+      "symbols": [
+        "SCH_ACTIONS::placeSymbol",
+        "SCH_DRAWING_TOOLS::PlaceSymbol",
+        "SCH_COMMIT::Push",
+        "SCH_SYMBOL",
+        "PickSymbolFromLibrary"
+      ],
+      "dependencies": [
+        "schematic workspace",
+        "symbol libraries",
+        "tool event loop",
+        "undo and connectivity maintenance"
+      ],
+      "data_models": [
+        "LIB_ID",
+        "LIB_SYMBOL",
+        "SCH_SYMBOL",
+        "SCH_SHEET_PATH"
+      ],
+      "algorithms": [
+        "Choose library symbol or use prepared item, instantiate in sheet context, preview interactively, add to screen once, register Added and push commit."
+      ],
+      "current_api": [
+        "Native Place Symbols action (default A) is not a headless API. Schematic item creation and library lookup commands are implemented separately; test supported types and required data."
+      ],
+      "proposed_api": [
+        "schematic.place_symbol(document, sheet, lib_id, unit, transform, expected_revision, dry_run) with stable ID, field defaults, and explicit annotation policy; no synthetic clicks."
+      ],
+      "tests": [
+        "qa/tests/eeschema/test_sch_symbol.cpp",
+        "qa/tests/eeschema/test_sch_commit.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "edit.schematic_transactions",
+      "title": "Schematic transactions, connectivity refresh and undo",
+      "paths": [
+        "common/commit.cpp",
+        "eeschema/sch_commit.cpp",
+        "eeschema/schematic_undo_redo.cpp",
+        "eeschema/connectivity/conn_overview.h",
+        "eeschema/api/api_handler_sch.cpp"
+      ],
+      "symbols": [
+        "SCH_COMMIT::Push",
+        "SCH_COMMIT::Revert",
+        "SCH_COMMIT::RevertToCheckpoint",
+        "CommitCanDeferConnectivityUntilExplicitRebuild"
+      ],
+      "dependencies": [
+        "SCHEMATIC",
+        "undo container",
+        "current connectivity engine",
+        "UI/model invalidation"
+      ],
+      "data_models": [
+        "SCH_COMMIT",
+        "SCH_ITEM",
+        "sheet screen",
+        "change staging records",
+        "undo snapshots"
+      ],
+      "algorithms": [
+        "Stage add/modify/remove against appropriate screen, update history and dependent view/connectivity, reverse checkpoints on cancel; verify both old and newer connectivity engine paths where relevant."
+      ],
+      "current_api": [
+        "BeginCommit / EndCommit are generic editor IPC contracts; native SCH_COMMIT manages schematic invariants. Per-workflow undo is distinct from dropping an unpushed commit."
+      ],
+      "proposed_api": [
+        "transaction.preview/apply(operation_id, document_revision and checks); one coherent schematic undo step; return actual affected sheets/items; prefer signed-off changes to direct list writes."
+      ],
+      "tests": [
+        "qa/tests/eeschema/test_sch_commit.cpp",
+        "qa/tests/eeschema/test_sch_symbol.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "edit.schematic_workspace",
+      "title": "Schematic workspace, sheets and hierarchy navigation",
+      "paths": [
+        "eeschema/sch_edit_frame.cpp",
+        "eeschema/menubar.cpp",
+        "eeschema/files-io.cpp",
+        "eeschema/schematic.h",
+        "eeschema/sch_screen.h",
+        "eeschema/api/api_handler_sch.cpp"
+      ],
+      "symbols": [
+        "SCH_EDIT_FRAME::setupTools",
+        "SCH_EDIT_FRAME::SetScreen",
+        "SCH_EDIT_FRAME::GetCurrentSheet",
+        "SCH_EDIT_FRAME::UpdateHierarchyNavigator",
+        "SCHEMATIC::Hierarchy",
+        "SCH_SCREEN::Items"
+      ],
+      "dependencies": [
+        "Schematic Editor",
+        "schematic hierarchy",
+        "document transform",
+        "selection tool",
+        "public IPC"
+      ],
+      "data_models": [
+        "SCHEMATIC",
+        "SCH_SCREEN",
+        "SCH_SHEET_PATH",
+        "SCH_ITEM",
+        "EDA pane state"
+      ],
+      "algorithms": [
+        "Dock sheet hierarchy, properties, canvas, search and filters. Resolve a concrete sheet-instance path rather than identifying repeated sheets by filename. Switch screen/view in context."
+      ],
+      "current_api": [
+        "Schematic GetOpenDocuments, selection and FocusOnItems handlers are present; verify exact API coverage for enumerating hierarchy before implementing a wrapper."
+      ],
+      "proposed_api": [
+        "schematic.list_sheet_instances(document, revision) with stable instance paths; schematic.focus_sheet(document, path) as optional UI operation, never a prerequisite to reading the sheet."
+      ],
+      "tests": [
+        "qa/tests/eeschema/test_connectivity_navigation.cpp",
+        "qa/tests/api/test_api_e2e.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "edit.symbol_workspace",
+      "title": "Symbol Editor workspace and library item tabs",
+      "paths": [
+        "eeschema/symbol_editor/symbol_edit_frame.cpp",
+        "eeschema/symbol_editor/symbol_edit_frame_tabs.cpp",
+        "eeschema/symbol_editor/symbol_editor_tab_context.h",
+        "eeschema/symbol_editor/menubar_symbol_editor.cpp",
+        "eeschema/api/api_handler_symbol.cpp"
+      ],
+      "symbols": [
+        "SYMBOL_EDIT_FRAME::OpenPart",
+        "SYMBOL_EDIT_FRAME::activateSymbolTab",
+        "SYMBOL_EDIT_FRAME::promptAndCloseSymbolTab",
+        "SYMBOL_EDITOR_TAB_CONTEXT",
+        "API_HANDLER_SYMBOL::handleOpenLibraryItem"
+      ],
+      "dependencies": [
+        "symbol libraries",
+        "wxWidgets",
+        "tab view and undo buffers",
+        "library IPC"
+      ],
+      "data_models": [
+        "LIB_ID",
+        "LIB_SYMBOL",
+        "SYMBOL_EDITOR_TAB_CONTEXT",
+        "EDITOR_TAB_CONTEXT::VIEW_SNAPSHOT"
+      ],
+      "algorithms": [
+        "Activate or reuse tab by part identity; snapshot the viewpoint and undo state; guard dirty close; distinguish in-library editing from a symbol instance placed in a schematic sheet."
+      ],
+      "current_api": [
+        "API_HANDLER_SYMBOL registers OpenLibraryItem, GetOpenDocuments and SaveDocument; do not assume all library-editing tools are exposed."
+      ],
+      "proposed_api": [
+        "symbol.open_definition(library_id) and symbol.describe_version(document); separate library updates from editing schematic-local fields and require explicit commit scope."
+      ],
+      "tests": [
+        "qa/tests/eeschema/test_symbol_editor_tabs.cpp",
+        "qa/tests/common/test_editor_tabs_panel.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.board_connectivity",
+      "title": "Actual copper connectivity, islands and open connections",
+      "paths": [
+        "pcbnew/connectivity/connectivity_algo.cpp",
+        "pcbnew/connectivity/connectivity_data.cpp",
+        "pcbnew/connectivity/connectivity_data.h",
+        "pcbnew/drc/drc_provider_connectivity.cpp",
+        "pcbnew/api/api_handler_pcb.cpp"
+      ],
+      "symbols": [
+        "CN_CONNECTIVITY_ALGO::SearchClusters",
+        "CONNECTIVITY_DATA::GetConnectedItems",
+        "CONNECTIVITY_DATA::IsConnectedOnLayer",
+        "DRC_PROVIDER_CONNECTIVITY::Run",
+        "API_HANDLER_PCB::handleGetItemsByNet"
+      ],
+      "dependencies": [
+        "engine.geometry_polygons",
+        "board net assignments",
+        "layer spans, pad flashing and current zone fills"
+      ],
+      "data_models": [
+        "CN_ITEM",
+        "CN_ZONE_LAYER",
+        "CN_CLUSTER",
+        "CONNECTIVITY_DATA",
+        "BOARD_CONNECTED_ITEM"
+      ],
+      "algorithms": [
+        "Build physical adjacency from touching effective layer geometry, representing filled zone islands per layer; use union-find to assemble components in this checkout.",
+        "Net assignment and graph mode determine which adjacency participates. Equal XY across different layers is not enough without legal plated continuity.",
+        "Distinguish logical net membership from actual connected copper."
+      ],
+      "current_api": [
+        "Registered GetNets/GetItemsByNet queries give logical membership; physical connectivity is used by DRC/C++ internally. No dedicated IPC component query located; runtime untested."
+      ],
+      "proposed_api": [
+        "connectivity.trace(document, revision, seed_item, layers, include_filled_zones) -> connected_components, contacts, isolated_items, stale_zone_state."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_connectivity_clusters.cpp",
+        "qa/tests/pcbnew/drc/test_drc_copper_conn.cpp",
+        "qa/tests/pcbnew/drc/test_drc_via_stack.cpp",
+        "qa/tests/pcbnew/drc/test_drc_via_dangling.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.clearance_query",
+      "title": "Layer-aware spatial indexing and clearance measurement",
+      "paths": [
+        "pcbnew/drc/drc_rtree.h",
+        "pcbnew/drc/drc_cache_generator.cpp",
+        "pcbnew/drc/drc_provider_copper_clearance.cpp",
+        "pcbnew/drc/drc_provider_physical_clearance.cpp",
+        "pcbnew/drc/drc_provider_edge_clearance.cpp"
+      ],
+      "symbols": [
+        "DRC_RTREE::QueryColliding",
+        "DRC_CACHE_GENERATOR::Run",
+        "DRC_PROVIDER_COPPER_CLEARANCE::testItemOnLayerAgainstItem",
+        "DRC_ENGINE::EvalRules"
+      ],
+      "dependencies": [
+        "engine.geometry_polygons",
+        "engine.rules_resolve",
+        "per-layer effective shapes and board geometry"
+      ],
+      "data_models": [
+        "DRC_RTREE",
+        "DRC_CONSTRAINT",
+        "BOARD_ITEM",
+        "PCB_LAYER_ID",
+        "SHAPE"
+      ],
+      "algorithms": [
+        "Layer-specific packed R-tree with expanded bounding boxes as a candidate phase; bounding-box overlap is not a violation.",
+        "Resolve rules for the specific shapes and layer, then run native collision checks; copper, holes and board edges are different constraints with different exclusions.",
+        "Return actual distance, responsible rule and appropriate geometry when available; do not assume a measured value exists for every marker."
+      ],
+      "current_api": [
+        "Source-level DRC provider and cache helpers; IPC DRC report supplies markers, not a dedicated pairwise distance query in inspected schemas. Runtime untested."
+      ],
+      "proposed_api": [
+        "rules.check_clearance(document, item_a, item_b, layer, constraint_type, revision) -> required_nm, optional actual_nm, collision, witness, matched_rule, tolerance."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/drc/test_drc_prepared_candidates.cpp",
+        "qa/tests/pcbnew/drc/test_drc_physical_clearance.cpp",
+        "qa/tests/pcbnew/drc/test_drc_hole_to_hole_npth_slot_issue24541.cpp",
+        "qa/tests/pcbnew/drc/test_drc_arc_arc_edge_clearance.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.drc_run",
+      "title": "Board design-rule check and machine-readable results",
+      "paths": [
+        "pcbnew/drc/drc_engine.cpp",
+        "pcbnew/drc/drc_cache_generator.cpp",
+        "pcbnew/api/api_handler_pcb_tasks.cpp",
+        "api/proto/board/board_tasks.proto",
+        "kicad/cli/command_pcb_drc.cpp"
+      ],
+      "symbols": [
+        "DRC_ENGINE::RunTests",
+        "DRC_CACHE_GENERATOR::Run",
+        "API_HANDLER_PCB::handleStartDrcTask",
+        "API_HANDLER_PCB::handleGetDrcTaskResult"
+      ],
+      "dependencies": [
+        "engine.rules_resolve",
+        "engine.board_connectivity",
+        "engine.zone_fill",
+        "native task scheduler",
+        "project rules and optional schematic"
+      ],
+      "data_models": [
+        "BOARD",
+        "DRC_ITEM",
+        "DRC_CONSTRAINT",
+        "DrcTaskResult",
+        "DrcMarker",
+        "TaskToken"
+      ],
+      "algorithms": [
+        "Build/reuse candidate caches and run native check providers; retain marker type, severity, location and affected items when reported.",
+        "Respect the filled-zone precondition flag, exclusions, schematic parity option and report-all-track-errors policy; cancel or failure is not an empty clean result."
+      ],
+      "current_api": [
+        "Source-defined IPC StartDrcTask/GetTaskStatus/GetDrcTaskResult (Since 11.0) and `kicad-cli pcb drc` CLI entry point; runtime and packaging untested."
+      ],
+      "proposed_api": [
+        "checks.drc(document, revision, options) -> task; checks.get_result(task, revision) -> markers, ignored_count, excluded_count, completeness, engine_version."
+      ],
+      "tests": [
+        "qa/tests/cli/test_pcb.py",
+        "qa/tests/pcbnew/drc/test_drc_regressions.cpp",
+        "qa/tests/pcbnew/drc/test_drc_error_limit.cpp",
+        "qa/tests/pcbnew/drc/test_drc_unconnected_save.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.erc_run",
+      "title": "Electrical-rule checks for schematics",
+      "paths": [
+        "eeschema/erc/erc.cpp",
+        "eeschema/erc/erc_settings.h",
+        "eeschema/api/api_handler_sch_tasks.cpp",
+        "api/proto/schematic/schematic_tasks.proto",
+        "kicad/cli/command_sch_erc.cpp"
+      ],
+      "symbols": [
+        "ERC_TESTER::RunTests",
+        "ERC_TESTER::TestPinToPin",
+        "API_HANDLER_SCH::handleStartErcTask",
+        "API_HANDLER_SCH::handleGetErcTaskResult"
+      ],
+      "dependencies": [
+        "engine.schematic_graph",
+        "electrical pin compatibility",
+        "schematic project settings"
+      ],
+      "data_models": [
+        "ERC_ITEM",
+        "ERC_SETTINGS",
+        "SCH_MARKER",
+        "ErcMarker",
+        "ErcTaskResult"
+      ],
+      "algorithms": [
+        "Use the refreshed native schematic graph for pin compatibility and connectivity checks; include annotation, hierarchy, label and other enabled ERC categories.",
+        "Report exclusions and assigned severity without treating a suppressed issue as proof the circuit functions."
+      ],
+      "current_api": [
+        "Source-defined IPC StartErcTask/GetTaskStatus/GetErcTaskResult (Since 11.0) and `kicad-cli sch erc` CLI entry point; runtime and packaging untested."
+      ],
+      "proposed_api": [
+        "checks.erc(document, revision, options) -> task; checks.get_result(task, revision) -> marker IDs, type, severity, sheet-qualified item refs, ignored_count, excluded_count, completeness."
+      ],
+      "tests": [
+        "qa/tests/cli/test_sch.py",
+        "qa/tests/common/test_job_sch_erc.cpp",
+        "qa/tests/eeschema/erc/test_erc_connectivity_refresh.cpp",
+        "qa/tests/eeschema/erc/test_erc_multiple_pin_to_pin.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.geometry_polygons",
+      "title": "Polygon boolean operations, offsets and effective pad geometry",
+      "paths": [
+        "libs/kimath/src/geometry/shape_poly_set.cpp",
+        "libs/kimath/src/geometry/shape_collisions.cpp",
+        "pcbnew/pad.h",
+        "pcbnew/api/api_handler_board.cpp",
+        "api/proto/board/board_commands.proto"
+      ],
+      "symbols": [
+        "SHAPE_POLY_SET::booleanOp",
+        "SHAPE_POLY_SET::Inflate",
+        "SHAPE_POLY_SET::Fracture",
+        "PAD::GetEffectiveShape",
+        "API_HANDLER_BOARD::handleGetPadShapeAsPolygon",
+        "API_HANDLER_BOARD::handleCheckPadstackPresenceOnLayers"
+      ],
+      "dependencies": [
+        "KiMath",
+        "Clipper2",
+        "board padstack and layer semantics"
+      ],
+      "data_models": [
+        "SHAPE_POLY_SET",
+        "SHAPE_LINE_CHAIN",
+        "PAD",
+        "PADSTACK",
+        "PolygonWithHoles",
+        "PolySet"
+      ],
+      "algorithms": [
+        "Clipper64 boolean operations with NonZero winding and output hierarchy; holes must survive conversion.",
+        "Offset using explicit corner policy and error budget. Triangles are derived query/display representations, not editable authored contours.",
+        "Resolve layer and pad flashing before treating a pad as copper."
+      ],
+      "current_api": [
+        "Registered IPC GetPadShapeAsPolygon and CheckPadstackPresenceOnLayers; no general polygon boolean command located. Runtime untested."
+      ],
+      "proposed_api": [
+        "geometry.get_effective_shape(document, item_id, layer, purpose) -> outline_and_holes, effective_presence, approximation_nm; geometry.boolean_preview(op, subjects, clips, tolerance_nm) -> polyset without board mutation."
+      ],
+      "tests": [
+        "qa/tests/libs/kimath/geometry/test_shape_poly_set.cpp",
+        "qa/tests/libs/kimath/geometry/test_shape_poly_set_collision.cpp",
+        "qa/tests/libs/kimath/geometry/test_shape_poly_set_triangle_index.cpp",
+        "qa/tests/pcbnew/test_pns_via_layer_span.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.geometry_primitives",
+      "title": "Board coordinates, finite-segment distances and arc approximation",
+      "paths": [
+        "include/base_units.h",
+        "libs/kimath/src/geometry/seg.cpp",
+        "libs/kimath/src/geometry/shape_arc.cpp",
+        "api/proto/common/types/base_types.proto"
+      ],
+      "symbols": [
+        "pcbIUScale",
+        "EDA_IU_SCALE::NmToIU",
+        "SEG::SquaredDistance",
+        "SEG::NearestPoint",
+        "SHAPE_ARC::ConvertToPolyline"
+      ],
+      "dependencies": [
+        "KiMath",
+        "unit conversion at board/UI/API boundaries"
+      ],
+      "data_models": [
+        "VECTOR2I",
+        "SEG",
+        "SHAPE_ARC",
+        "kiapi.common.types.Vector2",
+        "Distance"
+      ],
+      "algorithms": [
+        "PCB internal resolution is 1 nm; API Vector2 carries int64 nm, so validate range before narrowing to native coordinates.",
+        "Handle zero-length segments and crossings before the finite-segment nearest-point calculation; integer storage does not imply exact intermediate arithmetic.",
+        "Approximate arcs only where needed, with an explicit deviation budget; preserve native arcs for edits."
+      ],
+      "current_api": [
+        "Source-defined IPC message types Vector2 and Distance carry quantities; no general segment/arc query located in inspected command schemas. Runtime untested."
+      ],
+      "proposed_api": [
+        "geometry.measure(a, b, tolerance_nm) -> distance_nm, nearest_points_nm, method, max_error_nm; reject unsupported shapes and numeric overflow."
+      ],
+      "tests": [
+        "qa/tests/common/test_format_units.cpp",
+        "qa/tests/libs/kimath/geometry/test_segment.cpp",
+        "qa/tests/libs/kimath/geometry/test_shape_arc.cpp",
+        "qa/tests/libs/kimath/geometry/test_arc_chord_params.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.length_tuning",
+      "title": "Trace length, delay and skew tuning",
+      "paths": [
+        "pcbnew/router/pns_meander_placer_base.cpp",
+        "pcbnew/router/pns_meander_placer.cpp",
+        "pcbnew/router/pns_dp_meander_placer.cpp",
+        "pcbnew/router/pns_meander_skew_placer.cpp",
+        "pcbnew/generators/pcb_tuning_pattern.cpp",
+        "pcbnew/drc/drc_provider_matched_length.cpp"
+      ],
+      "symbols": [
+        "MEANDER_PLACER_BASE::tuneLineLength",
+        "MEANDER_PLACER_BASE::lineLength",
+        "MEANDER_PLACER_BASE::lineDelay",
+        "DP_MEANDER_PLACER::Move",
+        "MEANDER_SKEW_PLACER::Move",
+        "PCB_TUNING_PATTERN::Update",
+        "DRC_PROVIDER_MATCHED_LENGTH::checkSkews"
+      ],
+      "dependencies": [
+        "engine.rules_resolve",
+        "engine.board_connectivity",
+        "engine.clearance_query",
+        "native tuning profile and applicable delay model"
+      ],
+      "data_models": [
+        "MEANDER_SETTINGS",
+        "MEANDERED_LINE",
+        "PCB_TUNING_PATTERN",
+        "PNS::LINE",
+        "length/delay/skew constraints"
+      ],
+      "algorithms": [
+        "Fit constrained meanders to add route length, with distinct single-trace, pair-length and pair-skew modes.",
+        "Measure length and modeled propagation delay separately. Report target, achieved value, residual, unavailable context and geometry conflicts; cross-check with the matched-length DRC provider."
+      ],
+      "current_api": [
+        "KiCad GUI/internal C++ tuners and DRC length/skew outputs; serialized tuning-pattern data is not direct execution. No dedicated typed tuning solver IPC command located. Runtime untested."
+      ],
+      "proposed_api": [
+        "routing.preview_tuning(document, revision, trace_or_pair, editable_span, mode, target_quantity) -> plan, achieved_length_or_delay, residual, tolerance, conflicts, model_coverage; commit only after DRC agreement."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/drc/test_drc_tuner_agreement.cpp",
+        "qa/tests/pcbnew/drc/test_drc_tuner_chain_bridging_agreement.cpp",
+        "qa/tests/pcbnew/net_chains/test_net_chain_skew_tuning.cpp",
+        "qa/tests/pcbnew/test_pns_diff_pair_tuning_width.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.ratsnest",
+      "title": "Unrouted airwire graph",
+      "paths": [
+        "pcbnew/ratsnest/ratsnest_data.cpp",
+        "pcbnew/connectivity/connectivity_data.cpp",
+        "pcbnew/connectivity/connectivity_data.h"
+      ],
+      "symbols": [
+        "RN_NET::kruskalMST",
+        "RN_NET::TRIANGULATOR_STATE::Triangulate",
+        "CONNECTIVITY_DATA::GetRatsnestForNet"
+      ],
+      "dependencies": [
+        "engine.board_connectivity",
+        "Delaunator",
+        "KiCad union-find and Filter-Kruskal"
+      ],
+      "data_models": [
+        "RN_NET",
+        "CN_EDGE",
+        "CN_ANCHOR",
+        "CN_CLUSTER"
+      ],
+      "algorithms": [
+        "Ordinary point sets use Delaunay candidates; collinear and coincident anchors have special cases, including distinct layers.",
+        "Pre-unite zero-weight connections the board already makes; Filter-Kruskal selects remaining visual links, with explicit ordering keys.",
+        "An airwire indicates connectivity work; it is neither a routed path nor an obstacle or signal-integrity solution."
+      ],
+      "current_api": [
+        "No dedicated typed IPC ratsnest-edge query located; internal CONNECTIVITY_DATA and RN_NET source APIs exist. Runtime untested."
+      ],
+      "proposed_api": [
+        "connectivity.airwires(document, revision, net_ids, limit) -> endpoint_item_ids, layers, positions_nm, component_ids; mark geometry as display-only."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_connectivity_clusters.cpp",
+        "qa/tests/common/test_filter_kruskal.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.route_diff_pair",
+      "title": "Coupled differential-pair routing and gap checks",
+      "paths": [
+        "pcbnew/router/pns_diff_pair_placer.cpp",
+        "pcbnew/router/pns_diff_pair.cpp",
+        "pcbnew/router/pns_kicad_iface.cpp",
+        "pcbnew/drc/drc_provider_diff_pair_coupling.cpp"
+      ],
+      "symbols": [
+        "DIFF_PAIR_PLACER::Start",
+        "DIFF_PAIR_PLACER::Move",
+        "DIFF_PAIR_PLACER::attemptWalk",
+        "DIFF_PAIR_PLACER::propagateDpHeadForces",
+        "DRC_PROVIDER_DIFF_PAIR_COUPLING::Run"
+      ],
+      "dependencies": [
+        "engine.route_walkaround",
+        "engine.route_shove",
+        "engine.rules_resolve",
+        "native differential-pair endpoint pairing"
+      ],
+      "data_models": [
+        "PNS::DIFF_PAIR",
+        "PNS::LINE",
+        "PNS::ITEM",
+        "DP gap and uncoupled-length constraints"
+      ],
+      "algorithms": [
+        "Route and validate both legs as a coupled object. Respect applicable trace width, gap, clearance, via and uncoupled-length rules; identify blocked leg and anchor mismatch.",
+        "Gap/geometry checks are not a substitute for stackup-aware impedance or electromagnetic verification."
+      ],
+      "current_api": [
+        "KiCad GUI differential-pair routing, internal DIFF_PAIR_PLACER and DRC coupling provider; no typed IPC direct route solver located. Runtime untested."
+      ],
+      "proposed_api": [
+        "routing.preview_diff_pair(document, revision, positive_endpoints, negative_endpoints, layers, mode) -> both_legs, vias, achieved_gap_range, uncoupled_length, moved_ids, blockers; commit both or neither."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_pns_basics.cpp",
+        "qa/tests/pcbnew/test_pns_rule_sizes.cpp",
+        "qa/tests/pcbnew/test_pns_diff_pair_tuning_width.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.route_shove",
+      "title": "Push-and-shove planning, commit and rollback",
+      "paths": [
+        "pcbnew/router/pns_shove.cpp",
+        "pcbnew/router/pns_node.h",
+        "pcbnew/router/pns_router.cpp",
+        "pcbnew/router/pns_kicad_iface.cpp",
+        "pcbnew/board_commit.cpp",
+        "qa/tools/pns/pns_log_player.h"
+      ],
+      "symbols": [
+        "SHOVE::Run",
+        "SHOVE::shoveMainLoop",
+        "NODE::Branch",
+        "ROUTER::GetUpdatedItems",
+        "ROUTER::FixRoute",
+        "ROUTER::CommitRouting",
+        "ROUTER::StopRouting"
+      ],
+      "dependencies": [
+        "engine.route_walkaround",
+        "engine.clearance_query",
+        "engine.board_connectivity",
+        "native board commit/undo"
+      ],
+      "data_models": [
+        "PNS::LINE",
+        "PNS::NODE",
+        "PNS::ITEM",
+        "BOARD_COMMIT",
+        "SHOVE_STATUS"
+      ],
+      "algorithms": [
+        "Propagate collisions from the head through movable obstacles on a bounded work stack; handle solids or holes as walkaround candidates and stop incomplete at limits.",
+        "Speculate on router branches, preserve locked items and connectivity, expose moved existing item IDs, and separate preview from explicit board commit and undo."
+      ],
+      "current_api": [
+        "KiCad GUI push/shove and internal C++ preview/commit. No dedicated typed IPC push/shove command located; generic CRUD is not equivalent. Runtime untested."
+      ],
+      "proposed_api": [
+        "routing.preview(document, revision, start, target, layer, mode=shove) -> plan_id, added/removed/modified item IDs, constraints, reason; routing.commit(plan_id, expected_revision) applies one undoable change after validation."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_pns_basics.cpp",
+        "qa/tests/pcbnew/test_board_commit.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.route_walkaround",
+      "title": "Interactive obstacle avoidance without moving existing copper",
+      "paths": [
+        "pcbnew/router/pns_walkaround.cpp",
+        "pcbnew/router/pns_line.cpp",
+        "pcbnew/router/pns_line_placer.cpp",
+        "pcbnew/router/pns_kicad_iface.cpp"
+      ],
+      "symbols": [
+        "WALKAROUND::Route",
+        "WALKAROUND::singleStep",
+        "LINE::Walkaround",
+        "PNS_PCBNEW_RULE_RESOLVER::QueryConstraint"
+      ],
+      "dependencies": [
+        "engine.clearance_query",
+        "engine.rules_resolve",
+        "native router world and selected corner mode"
+      ],
+      "data_models": [
+        "PNS::LINE",
+        "PNS::NODE",
+        "PNS::ITEM",
+        "WALKAROUND::RESULT",
+        "SHAPE_LINE_CHAIN"
+      ],
+      "algorithms": [
+        "Find the nearest obstructing item and optionally cluster neighbors; evaluate inflated hulls that account for rules and routing width.",
+        "Try allowed clockwise/counterclockwise alternatives in a bounded local search; shortest among tried candidates does not imply global optimality.",
+        "Return stuck/incomplete when there is no legal path within configured bounds."
+      ],
+      "current_api": [
+        "KiCad GUI PNS walkaround and internal C++ implementation; no dedicated typed IPC routing command located. Runtime untested."
+      ],
+      "proposed_api": [
+        "routing.preview(document, revision, start_anchor, target_anchor_or_position, layer, mode=walkaround) -> proposed_geometry, blockers, status, elapsed_budget; assert that no existing copper moves."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_pns_basics.cpp",
+        "qa/tests/pcbnew/test_pns_rule_sizes.cpp",
+        "qa/tests/pcbnew/test_pns_via_layer_span.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.rules_resolve",
+      "title": "DRC design settings, custom rules and applied-rule provenance",
+      "paths": [
+        "pcbnew/drc/drc_engine.cpp",
+        "pcbnew/drc/drc_rule_parser.cpp",
+        "pcbnew/drc/drc_rule.h",
+        "pcbnew/api/api_handler_pcb.cpp",
+        "api/proto/board/board_commands.proto",
+        "api/proto/board/board_rules.proto"
+      ],
+      "symbols": [
+        "DRC_ENGINE::EvalRules",
+        "DRC_RULES_PARSER::Parse",
+        "API_HANDLER_PCB::handleGetBoardDesignRules",
+        "API_HANDLER_PCB::handleGetCustomDesignRules",
+        "API_HANDLER_PCB::handleSetCustomDesignRules"
+      ],
+      "dependencies": [
+        "board design settings",
+        "layer and item context",
+        "project netclasses"
+      ],
+      "data_models": [
+        "DRC_RULE",
+        "DRC_CONSTRAINT",
+        "BoardDesignRules",
+        "CustomRule",
+        "RuleSeverity"
+      ],
+      "algorithms": [
+        "Parse rules and unit-bearing constraints; evaluate in native context and precedence rather than choosing largest clearance or first visual match.",
+        "Keep inheritance, rule condition, editable source and effective result distinct; rules can be disabled or excluded for a specific context."
+      ],
+      "current_api": [
+        "Registered IPC GetBoardDesignRules/SetBoardDesignRules and GetCustomDesignRules/SetCustomDesignRules; per-pair EvalRules is source-level. Runtime untested."
+      ],
+      "proposed_api": [
+        "rules.explain(document, revision, constraint_type, item_a, item_b, layer) -> chosen_rule, limits, severity, provenance, optional trace; rules.validate_patch returns diagnostics without writing."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/drc/test_drc_rule_document.cpp",
+        "qa/tests/pcbnew/drc/test_custom_rule_severities.cpp",
+        "qa/tests/pcbnew/drc/test_drc_multi_netclasses.cpp",
+        "qa/tests/pcbnew/drc/test_drc_rule_editor.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.schematic_graph",
+      "title": "Schematic hierarchy, nets, labels and buses",
+      "paths": [
+        "eeschema/connection_graph.cpp",
+        "eeschema/connection_graph.h",
+        "eeschema/api/api_handler_sch.cpp",
+        "api/proto/schematic/schematic_commands.proto"
+      ],
+      "symbols": [
+        "CONNECTION_GRAPH::Recalculate",
+        "CONNECTION_GRAPH::buildItemSubGraphs",
+        "CONNECTION_GRAPH::buildConnectionGraph",
+        "CONNECTION_GRAPH::propagateToNeighbors",
+        "API_HANDLER_SCH::handleGetSchematicNetlist"
+      ],
+      "dependencies": [
+        "schematic sheet-instance hierarchy",
+        "symbols and pins",
+        "connection graph and name scope"
+      ],
+      "data_models": [
+        "CONNECTION_GRAPH",
+        "CONNECTION_SUBGRAPH",
+        "SCH_SHEET_PATH",
+        "SCH_CONNECTION",
+        "SchematicNetlistResponse"
+      ],
+      "algorithms": [
+        "Construct physical subgraphs from connectable symbols/wires/items and propagate the resolved logical connections through label and hierarchy relationships.",
+        "Use sheet paths to distinguish repeated instances, and handle buses and bus members with native semantics instead of by string equality."
+      ],
+      "current_api": [
+        "Registered IPC GetSchematicNetlist exposes the assembled schematic netlist; no dedicated per-edge explanation located. Runtime untested."
+      ],
+      "proposed_api": [
+        "schematic.explain_net(document, revision, sheet_path, pin_or_label_id) -> canonical_net, members, hierarchy_chain, evidence_edges, unresolved_links."
+      ],
+      "tests": [
+        "qa/tests/eeschema/erc/test_erc_hierarchy_connectivity.cpp",
+        "qa/tests/eeschema/erc/test_erc_label_connectivity.cpp",
+        "qa/tests/eeschema/test_label_bus_connectivity.cpp",
+        "qa/tests/eeschema/test_update_items_connectivity.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.zone_fill",
+      "title": "Derived copper zones, overlay priority and isolated areas",
+      "paths": [
+        "pcbnew/zone_filler.cpp",
+        "pcbnew/zone.h",
+        "pcbnew/api/api_handler_pcb_tasks.cpp",
+        "api/proto/board/board_tasks.proto",
+        "api/proto/board/board_types.proto"
+      ],
+      "symbols": [
+        "ZONE_FILLER::Fill",
+        "ZONE_FILLER::fillCopperZone",
+        "ZONE_FILLER::buildCopperItemClearances",
+        "ZONE_FILLER::subtractHigherPriorityZones",
+        "ZONE_FILLER::RemoveIsolatedIslands",
+        "ZONE::BuildSmoothedPoly",
+        "API_HANDLER_PCB::handleStartRefillZonesTask"
+      ],
+      "dependencies": [
+        "engine.geometry_polygons",
+        "engine.rules_resolve",
+        "native copper adjacency and island classification",
+        "layer-specific net assignments"
+      ],
+      "data_models": [
+        "ZONE",
+        "SHAPE_POLY_SET",
+        "ISOLATED_ISLANDS",
+        "CopperZoneSettings",
+        "ZoneFilledPolygons"
+      ],
+      "algorithms": [
+        "Separate outline and rule inputs from derived per-layer copper. Clip and smooth boundaries; subtract clearances and no-fill regions; prune narrow webs through offset steps; handle zone priority and isolated islands according to settings.",
+        "Honor dependencies between affected zones; refill is not just a Boolean difference and can alter derived connectivity."
+      ],
+      "current_api": [
+        "Source-defined StartRefillZonesTask (Since 11.0; selected zone IDs or all) and legacy blocking RefillZones IPC; runtime and change side effects untested."
+      ],
+      "proposed_api": [
+        "zones.preview_refill(document, revision, zone_ids) -> affected_zone_layers, fill_deltas, islands, stale/recheck flags; zones.apply_refill(preview_id, expected_revision) commits only validated changes."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_zone_filler.cpp",
+        "qa/tests/pcbnew/test_zone.cpp",
+        "qa/tests/pcbnew/drc/test_drc_keepout_disallow.cpp",
+        "qa/tests/pcbnew/drc/test_drc_copper_outside_board_issue14650.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "engine.zone_thermals",
+      "title": "Thermal relief geometry and zone-to-pad connection validation",
+      "paths": [
+        "pcbnew/zone_filler.cpp",
+        "pcbnew/drc/drc_provider_zone_connections.cpp",
+        "pcbnew/drc/drc_provider_connection_width.cpp",
+        "pcbnew/pad.h"
+      ],
+      "symbols": [
+        "ZONE_FILLER::knockoutThermalReliefs",
+        "ZONE_FILLER::buildThermalSpokes",
+        "ZONE_FILLER::buildHatchZoneThermalRings",
+        "DRC_ENGINE::EvalZoneConnection"
+      ],
+      "dependencies": [
+        "engine.zone_fill",
+        "engine.rules_resolve",
+        "engine.board_connectivity",
+        "pad/via layer presence and overrides"
+      ],
+      "data_models": [
+        "ZONE",
+        "PAD",
+        "PCB_VIA",
+        "ZONE_CONNECTION",
+        "DRC_CONSTRAINT",
+        "SHAPE_POLY_SET"
+      ],
+      "algorithms": [
+        "Resolve solid/thermal/no connection per item and layer; construct gap knockouts and eligible spoke/ring geometry against available copper.",
+        "Verify that supported thermal connections reach zone copper; visually touching a polygon outline does not prove sufficient width or acceptable spoke count."
+      ],
+      "current_api": [
+        "Covered by source-level zone refill and DRC tasks; no dedicated IPC thermal geometry or failure-explanation query located. Runtime untested."
+      ],
+      "proposed_api": [
+        "zones.explain_connection(document, revision, zone_id, anchor_id, layer) -> connection_style, effective_gap_nm, geometry_available, attached_spokes, possible_starvation, rule_sources."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_zone_filler.cpp",
+        "qa/tests/pcbnew/drc/test_drc_starved_thermal.cpp",
+        "qa/tests/pcbnew/drc/test_drc_copper_conn.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "gerber.open_layers",
+      "title": "Open and inspect Gerber or Excellon layers",
+      "paths": [
+        "gerbview/gerbview.cpp",
+        "gerbview/files.cpp",
+        "gerbview/gerber_file_image.cpp",
+        "gerbview/excellon_read_drill_file.cpp",
+        "gerbview/export_to_pcbnew.cpp"
+      ],
+      "symbols": [
+        "GERBVIEW_FRAME::LoadGerberFiles",
+        "GERBVIEW_FRAME::LoadExcellonFiles",
+        "GBR_TO_PCB_EXPORTER::ExportPcb"
+      ],
+      "dependencies": [
+        "GerbView module",
+        "native CAM parsers and canvas"
+      ],
+      "data_models": [
+        "CAM image",
+        "aperture",
+        "draw item",
+        "Excellon drill"
+      ],
+      "algorithms": [
+        "Coordinate scaling, aperture clipping, step-and-repeat and drill repeats"
+      ],
+      "current_api": [
+        "Native GUI verified in source; no dedicated external operation verified."
+      ],
+      "proposed_api": [
+        "Inspect allowlisted layers and report any derived export with explicit layer mapping; no netlist recovery."
+      ],
+      "tests": [
+        "qa/tests/gerbview/test_coordinates.cpp",
+        "qa/tests/gerbview/test_aperture_macro.cpp",
+        "qa/tests/gerbview/test_excellon_repeat.cpp",
+        "qa/tests/gerbview/test_export_clear_polarity.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "inspect.board-connected-items",
+      "title": "Inspect electrically connected board items",
+      "paths": [
+        "api/proto/board/board_commands.proto",
+        "pcbnew/api/api_handler_pcb.cpp"
+      ],
+      "symbols": [
+        "API_HANDLER_PCB::handleGetConnectedItems",
+        "API_HANDLER_PCB::handleGetNets"
+      ],
+      "dependencies": [
+        "engine.board_connectivity"
+      ],
+      "data_models": [
+        "BOARD_CONNECTED_ITEM",
+        "CONNECTIVITY_DATA",
+        "KIID"
+      ],
+      "algorithms": [
+        "Resolve input UUIDs; query connectivity engine, optionally filter returned types and deduplicate by UUID."
+      ],
+      "current_api": [
+        "GetNets and GetConnectedItems registered; this is board copper connectivity, not schematic design intent."
+      ],
+      "proposed_api": [
+        "Produce referenceable graph edges for a known board revision only."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_board_connected_items.cpp",
+        "qa/tests/pcbnew/test_connectivity_clusters.cpp"
+      ],
+      "verification_notes": [
+        "Unknown individual input UUIDs can be ignored if other inputs resolve; require input coverage explicitly.",
+        "Compare a known connected and a broken fixture with native reports and detect missing requested identities.",
+        "Pinned source inspection; related tests are pointers, not new test executions."
+      ]
+    },
+    {
+      "id": "inspect.schematic-hierarchy-net-membership",
+      "title": "Resolve sheet instances and native net membership",
+      "paths": [
+        "api/proto/schematic/schematic_commands.proto",
+        "eeschema/api/api_handler_sch.cpp"
+      ],
+      "symbols": [
+        "API_HANDLER_SCH::handleGetSchematicHierarchy",
+        "API_HANDLER_SCH::handleGetSchematicNetlist"
+      ],
+      "dependencies": [
+        "engine.schematic_graph",
+        "exact editor instance"
+      ],
+      "data_models": [
+        "DocumentSpecifier",
+        "SCH_SHEET_PATH",
+        "SchematicNetlistResponse"
+      ],
+      "algorithms": [
+        "Refresh hierarchy where necessary; query connectivity for eligible items and retain per-instance sheet paths. Busy/rebuild failure is not an empty valid netlist."
+      ],
+      "current_api": [
+        "Registered GetSchematicHierarchy and GetSchematicNetlist; forked native session not verified."
+      ],
+      "proposed_api": [
+        "Read-only snapshot with project, document, actual revision and item identity."
+      ],
+      "tests": [
+        "qa/tests/eeschema/test_sch_api_handler.cpp"
+      ],
+      "verification_notes": [
+        "Wire-format fixtures cannot attest live editor identity.",
+        "Repeated-sheet fixture: same symbol definition on two instances remains distinguishable; reject stale snapshots and busy states.",
+        "Pinned source inspection; related tests are pointers, not new test executions."
+      ]
+    },
+    {
+      "id": "io.board-native",
+      "title": "Native board serialization and footprint snapshots",
+      "paths": [
+        "pcbnew/pcb_io/pcb_io_mgr.cpp",
+        "pcbnew/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.cpp",
+        "pcbnew/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr_parser.cpp"
+      ],
+      "symbols": [
+        "PCB_IO_MGR::Load",
+        "PCB_IO_MGR::Save",
+        "PCB_IO_KICAD_SEXPR::loadBoard",
+        "PCB_IO_KICAD_SEXPR::SaveBoard",
+        "PCB_IO_KICAD_SEXPR_PARSER::Parse"
+      ],
+      "dependencies": [
+        "io.project-settings",
+        "KiCad S-expression lexer",
+        "board and layer models",
+        "footprint library identity"
+      ],
+      "data_models": [
+        "BOARD",
+        "FOOTPRINT",
+        "PAD",
+        "PCB_TRACK",
+        "ZONE",
+        ".kicad_pcb"
+      ],
+      "algorithms": [
+        "Detect board file family, dispatch to a plugin, then parse versioned tokens into physical and electrical objects",
+        "Keep placed footprint content in the board independently of library files"
+      ],
+      "current_api": [
+        "Native PCB editor load/save and kicad-cli pcb upgrade; source classes are internal"
+      ],
+      "proposed_api": [
+        "board.describe should report source revision, canonical layers and stable object IDs; edits via supported commands, not raw string replacement"
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_save_load.cpp",
+        "qa/tests/pcbnew/pcb_io/kicad_sexpr/test_kicad_sexpr.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "io.fab-artwork-drill",
+      "title": "Gerber and drill fabrication output",
+      "paths": [
+        "kicad/cli/command_pcb_export_gerbers.cpp",
+        "kicad/cli/command_pcb_export_drill.cpp",
+        "pcbnew/pcbnew_jobs_handler.cpp",
+        "pcbnew/pcb_plotter.cpp",
+        "common/plotters/GERBER_plotter.cpp",
+        "pcbnew/exporters/gendrill_excellon_writer.cpp",
+        "pcbnew/exporters/gendrill_gerber_writer.cpp",
+        "pcbnew/exporters/gerber_jobfile_writer.cpp"
+      ],
+      "symbols": [
+        "PCBNEW_JOBS_HANDLER::JobExportGerbers",
+        "PCBNEW_JOBS_HANDLER::JobExportDrill",
+        "PCB_PLOTTER::Plot",
+        "GERBER_PLOTTER",
+        "EXCELLON_WRITER::CreateDrillandMapFilesSet"
+      ],
+      "dependencies": [
+        "io.board-native",
+        "board layers and plot parameters",
+        "board or configured drill origin",
+        "zone fill state"
+      ],
+      "data_models": [
+        "Gerber layer files",
+        "Gerber job manifest",
+        "Excellon or Gerber drill files",
+        "drill map"
+      ],
+      "algorithms": [
+        "Select and plot physical layers with explicit origin and attributes",
+        "Group and emit plated and unplated drill data with format-specific conventions"
+      ],
+      "current_api": [
+        "kicad-cli pcb export gerbers and pcb export drill; development IPC job equivalents where supported"
+      ],
+      "proposed_api": [
+        "fabrication.artwork should stage outputs, record layer/origin/units/variant and surface zone/rule findings; no fabrication submission"
+      ],
+      "tests": [
+        "qa/tests/cli/test_pcb.py",
+        "qa/tests/cli/test_gerber.py",
+        "qa/tests/common/test_gerber_plotter.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "io.fab-structured",
+      "title": "IPC-2581 and ODB++ manufacturing data",
+      "paths": [
+        "kicad/cli/command_pcb_export_ipc2581.cpp",
+        "kicad/cli/command_pcb_export_odb.cpp",
+        "pcbnew/pcb_io/ipc2581/pcb_io_ipc2581.cpp",
+        "pcbnew/pcb_io/odbpp/pcb_io_odbpp.cpp",
+        "pcbnew/exporters/fab_model/fab_drill_model.cpp",
+        "pcbnew/exporters/fab_model/fab_stackup.cpp"
+      ],
+      "symbols": [
+        "PCB_IO_IPC2581::SaveBoard",
+        "PCB_IO_ODBPP::SaveBoard",
+        "PCB_IO_ODBPP::ExportODB"
+      ],
+      "dependencies": [
+        "io.board-native",
+        "job dispatch",
+        "board stackup and net data",
+        "PCB fabrication model helpers"
+      ],
+      "data_models": [
+        "IPC-2581 XML",
+        "ODB++ directory or archive",
+        "feature, component, stackup and drill records"
+      ],
+      "algorithms": [
+        "Serialize physical and assembly information into target-specific structures",
+        "Apply format-specific precision, naming, packaging, variant and origin policies"
+      ],
+      "current_api": [
+        "kicad-cli pcb export ipc2581 and pcb export odb; typed IPC export jobs on development HEAD"
+      ],
+      "proposed_api": [
+        "fabrication.dataset should return a manifest of formats, units, precision, variant and validation results without sending files to manufacturers"
+      ],
+      "tests": [
+        "qa/tests/cli/test_fab_export_content.py",
+        "qa/tests/cli/test_odb_variants.py",
+        "qa/tests/pcbnew/pcb_io/ipc2581/test_ipc2581_export.cpp",
+        "qa/tests/pcbnew/pcb_io/odbpp/test_odbpp_netlist.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "io.foreign-import",
+      "title": "Foreign board and schematic import",
+      "paths": [
+        "kicad/cli/command_pcb_import.cpp",
+        "kicad/cli/command_sch_import.cpp",
+        "pcbnew/pcbnew_jobs_handler.cpp",
+        "eeschema/eeschema_jobs_handler.cpp",
+        "pcbnew/pcb_io/pcb_io_mgr.cpp",
+        "eeschema/sch_io/sch_io_mgr.cpp"
+      ],
+      "symbols": [
+        "CLI::PCB_IMPORT_COMMAND::doPerform",
+        "CLI::SCH_IMPORT_COMMAND::doPerform",
+        "PCBNEW_JOBS_HANDLER::JobImport",
+        "EESCHEMA_JOBS_HANDLER::JobImport"
+      ],
+      "dependencies": [
+        "io.schematic-native",
+        "io.board-native",
+        "format-specific import plugins",
+        "job dispatch"
+      ],
+      "data_models": [
+        "foreign PCB/schematic",
+        "native converted copy",
+        "format selection",
+        "machine-readable or human-readable import report"
+      ],
+      "algorithms": [
+        "Identify or explicitly select the import adapter",
+        "Convert supported objects and mappings into native objects and report conversion findings"
+      ],
+      "current_api": [
+        "kicad-cli pcb import; sch import verified at development HEAD, not assumed in 10.x"
+      ],
+      "proposed_api": [
+        "import.preview should convert to a new workspace copy and report unsupported/mapped objects; never promise round-trip to the originating format"
+      ],
+      "tests": [
+        "qa/tests/cli/test_pcb_import.py",
+        "qa/tests/cli/test_sch_import.py",
+        "qa/tests/eeschema/sch_io/altium/test_altium_sch_import.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "io.library-resolution",
+      "title": "Library tables and symbol/footprint content",
+      "paths": [
+        "common/libraries/library_manager.cpp",
+        "common/libraries/library_table.cpp",
+        "common/libraries/library_table_parser.cpp",
+        "eeschema/sch_io/kicad_sexpr/sch_io_kicad_sexpr_lib_cache.cpp",
+        "pcbnew/pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.cpp"
+      ],
+      "symbols": [
+        "LIBRARY_MANAGER",
+        "LIBRARY_MANAGER_ADAPTER",
+        "LIBRARY_TABLE_PARSER",
+        "SCH_IO_KICAD_SEXPR_LIB_CACHE",
+        "FP_CACHE"
+      ],
+      "dependencies": [
+        "io.schematic-native",
+        "io.board-native",
+        "project and global library tables",
+        "library path variables"
+      ],
+      "data_models": [
+        "sym-lib-table",
+        "fp-lib-table",
+        "LIB_ID",
+        "packed or unpacked .kicad_sym",
+        ".pretty directory and .kicad_mod members"
+      ],
+      "algorithms": [
+        "Resolve library nickname and URI from applicable tables and substitute path variables",
+        "Dispatch content operations to the library-specific plugin and cache loaded entries"
+      ],
+      "current_api": [
+        "GUI library management; kicad-cli fp/sym export and upgrade; library IPC depends on running server capabilities"
+      ],
+      "proposed_api": [
+        "library.resolve should expose nickname, origin, scope and resolved dependency separately from embedded board/schematic instances"
+      ],
+      "tests": [
+        "qa/tests/common/test_library_tables.cpp",
+        "qa/tests/eeschema/test_symbol_library_manager.cpp",
+        "qa/tests/pcbnew/test_io_mgr.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "io.netlist-bom",
+      "title": "Schematic netlist and bill of materials exports",
+      "paths": [
+        "kicad/cli/command_sch_export_netlist.cpp",
+        "kicad/cli/command_export_bom.cpp",
+        "eeschema/eeschema_jobs_handler.cpp"
+      ],
+      "symbols": [
+        "EESCHEMA_JOBS_HANDLER::JobExportNetlist",
+        "EESCHEMA_JOBS_HANDLER::JobExportBom",
+        "EESCHEMA_JOBS_HANDLER::JobExportPythonBom"
+      ],
+      "dependencies": [
+        "io.schematic-native",
+        "schematic connectivity graph",
+        "instance references",
+        "variant and population settings"
+      ],
+      "data_models": [
+        "electrical nets and their pin membership",
+        "component fields, references and population status",
+        "KiCad and third-party netlist encodings",
+        "BOM columns and grouping"
+      ],
+      "algorithms": [
+        "Derive logical connectivity from schematic instances and serialize via selected format",
+        "Resolve variant-aware fields, population filtering and BOM grouping without treating BOM as a netlist"
+      ],
+      "current_api": [
+        "kicad-cli sch export netlist, sch export bom, and legacy sch export python-bom; separate typed jobs on development HEAD"
+      ],
+      "proposed_api": [
+        "schematic.outputs should require document revision, target format and variant, returning structured metadata and artifact paths"
+      ],
+      "tests": [
+        "qa/tests/cli/test_sch.py",
+        "qa/tests/eeschema/test_netlist_exporter_kicad.cpp",
+        "qa/tests/eeschema/test_issue25119_bom_netlist_variant.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "io.project-settings",
+      "title": "Project settings, net settings, and local UI state",
+      "paths": [
+        "common/project/project_file.cpp",
+        "common/project/project_local_settings.cpp",
+        "common/project/net_settings.cpp",
+        "common/settings/json_settings.cpp"
+      ],
+      "symbols": [
+        "PROJECT_FILE",
+        "PROJECT_LOCAL_SETTINGS",
+        "NET_SETTINGS",
+        "JSON_SETTINGS::Migrate"
+      ],
+      "dependencies": [
+        "JSON settings framework",
+        "settings manager",
+        "project-relative file and resource resolution"
+      ],
+      "data_models": [
+        ".kicad_pro shared configuration",
+        ".kicad_prl project-local UI state",
+        "nested net and design settings"
+      ],
+      "algorithms": [
+        "Registered JSON schema transformations execute in version order",
+        "Project-wide settings and per-user presentation state are stored separately"
+      ],
+      "current_api": [
+        "Native project load/save and settings migrations; no generic stable JSON mutation API"
+      ],
+      "proposed_api": [
+        "project.describe should report shared configuration and dependency paths without touching user-local state"
+      ],
+      "tests": [
+        "qa/tests/common/test_settings_manager.cpp",
+        "qa/tests/common/test_nested_settings.cpp",
+        "qa/tests/common/test_net_settings.cpp",
+        "qa/tests/common/test_project_local_settings.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "io.schematic-native",
+      "title": "Native schematic and hierarchical sheet I/O",
+      "paths": [
+        "eeschema/sch_io/sch_io_mgr.cpp",
+        "eeschema/sch_io/kicad_sexpr/sch_io_kicad_sexpr.cpp",
+        "eeschema/sch_io/kicad_sexpr/sch_io_kicad_sexpr_parser.cpp"
+      ],
+      "symbols": [
+        "SCH_IO_MGR::FindPlugin",
+        "SCH_IO_KICAD_SEXPR::LoadSchematicFile",
+        "SCH_IO_KICAD_SEXPR::SaveSchematicFile",
+        "SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic"
+      ],
+      "dependencies": [
+        "io.project-settings",
+        "sheet path resolution",
+        "KiCad S-expression lexer",
+        "embedded used-symbol definitions"
+      ],
+      "data_models": [
+        "SCHEMATIC",
+        "SCH_SHEET",
+        "SCH_SCREEN",
+        "UUID sheet instance paths",
+        ".kicad_sch"
+      ],
+      "algorithms": [
+        "Resolve child sheet files and preserve distinct instances of shared sheets",
+        "Versioned parser converts document tokens to typed objects and the writer emits native syntax"
+      ],
+      "current_api": [
+        "Native .kicad_sch files and editor load/save; selected inspections available on supported IPC servers"
+      ],
+      "proposed_api": [
+        "schematic.inspect should identify sheets by document plus UUID instance path; no bulk regex rewrite"
+      ],
+      "tests": [
+        "qa/tests/eeschema/test_save_load_schematic.cpp",
+        "qa/tests/eeschema/test_issue24409_cli_hierarchical_instances.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "io.spice",
+      "title": "SPICE netlist generation and ngspice runtime",
+      "paths": [
+        "eeschema/netlist_exporters/netlist_exporter_spice.cpp",
+        "eeschema/netlist_exporters/netlist_exporter_spice.h",
+        "eeschema/sim/ngspice.cpp",
+        "eeschema/sim/spice_simulator.h"
+      ],
+      "symbols": [
+        "NETLIST_EXPORTER_SPICE::DoWriteNetlist",
+        "SPICE_SIMULATOR",
+        "NGSPICE::LoadNetlist"
+      ],
+      "dependencies": [
+        "io.schematic-native",
+        "electrical connectivity",
+        "SPICE models and pin mapping",
+        "ngspice runtime"
+      ],
+      "data_models": [
+        "selected schematic model fields",
+        "SPICE node/element deck",
+        "model includes",
+        "simulation traces"
+      ],
+      "algorithms": [
+        "Generate the deck from resolved connections/model pin assignments",
+        "Load the deck into ngspice separately from netlist generation"
+      ],
+      "current_api": [
+        "Schematic Simulator and supported CLI SPICE netlist export; no headless typed simulation runner assumed"
+      ],
+      "proposed_api": [
+        "simulation.prepare should generate a preview deck with model dependencies and diagnostics; executing a bounded simulation is a separately scoped capability"
+      ],
+      "tests": [
+        "qa/tests/spice/test_netlist_exporter_spice.cpp",
+        "qa/tests/spice/test_ngspice_helpers.cpp",
+        "qa/tests/spice/test_sim_model_ngspice.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "io.version-migration",
+      "title": "Upgrade and lossy older-version export",
+      "paths": [
+        "kicad/cli/command_pcb_upgrade.cpp",
+        "kicad/cli/command_project_downgrade.cpp",
+        "kicad/project_downgrade.cpp",
+        "include/downgrade_target.h",
+        "pcbnew/downgrade/board_downgrade.cpp",
+        "eeschema/downgrade/sch_downgrade.cpp",
+        "common/project/project_file_downgrade.cpp"
+      ],
+      "symbols": [
+        "ClassifyProjectForDowngrade",
+        "ExportProjectForDowngrade",
+        "ClassifySchematicStructureForDowngrade",
+        "DOWNGRADE_TARGET",
+        "COMPATIBILITY_REPORT"
+      ],
+      "dependencies": [
+        "io.project-settings",
+        "io.schematic-native",
+        "io.board-native",
+        "older-version writers and compatibility rules"
+      ],
+      "data_models": [
+        "native dated file version",
+        "target release table",
+        "compatibility findings",
+        "variant selection"
+      ],
+      "algorithms": [
+        "Read older data through compatibility logic and save with the current writer for upgrade",
+        "Classify features before downgrade as keep, approximate, drop or block; use target-specific transforms and writers on a copy"
+      ],
+      "current_api": [
+        "kicad-cli pcb/sch/fp/sym upgrade; development HEAD has project downgrade planning including --dry-run"
+      ],
+      "proposed_api": [
+        "migration.plan should surface lossy changes and blocked features before requesting a separate output-copy export"
+      ],
+      "tests": [
+        "qa/tests/cli/test_downgrade.py",
+        "qa/tests/pcbnew/test_downgrade_oracle.cpp",
+        "qa/tests/eeschema/test_sch_downgrade_oracle.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "manufacturing.fabrication-assembly-outputs",
+      "title": "Fabrication and placement export controls",
+      "paths": [
+        "kicad/cli/command_pcb_export_drill.cpp",
+        "kicad/cli/command_pcb_export_gerbers.cpp",
+        "kicad/cli/command_pcb_export_pos.cpp",
+        "kicad/cli/command_pcb_export_ipc2581.cpp",
+        "kicad/cli/command_pcb_export_odb.cpp",
+        "pcbnew/exporters/gendrill_excellon_writer.cpp",
+        "pcbnew/exporters/gendrill_gerber_writer.cpp",
+        "pcbnew/exporters/place_file_exporter.cpp",
+        "pcbnew/exporters/fab_model/fab_sections.cpp",
+        "pcbnew/exporters/fab_model/fab_drill_model.cpp",
+        "pcbnew/pcb_io/ipc2581/ipc2581_export_job.cpp",
+        "pcbnew/pcb_io/odbpp/odb_export_job.cpp",
+        "qa/tests/cli/test_fab_export_content.py",
+        "qa/tests/cli/test_odb_variants.py",
+        "qa/tests/cli/test_pcb.py",
+        "qa/data/pcbnew/issue5830.kicad_pcb",
+        "qa/data/cli/basic_test/basic_test_excellon_default.drl"
+      ],
+      "symbols": [
+        "CLI::PCB_EXPORT_DRILL_COMMAND::doPerform",
+        "CLI::PCB_EXPORT_POS_COMMAND::doPerform",
+        "CLI::PCB_EXPORT_IPC2581_COMMAND::doPerform",
+        "CLI::PCB_EXPORT_ODB_COMMAND::doPerform",
+        "EXCELLON_WRITER",
+        "GERBER_WRITER",
+        "PLACE_FILE_EXPORTER",
+        "FAB_DRILL_MODEL",
+        "SectionSetFromKeyString",
+        "GenerateIpc2581File",
+        "PreviewOdbMatrix"
+      ],
+      "dependencies": [
+        "Board and project settings, chosen variant/layers and exact CLI version; supply expected ref/net/units/origin and explicit PTH/NPTH handling"
+      ],
+      "data_models": [
+        "Gerber layer outputs, Excellon or Gerber drill outputs, placement lists, IPC-2581 XML, ODB++ archive and section/variant selections"
+      ],
+      "algorithms": [
+        "Extract board fabrication facts, drill/side/rotation/coordinate mappings and filter format-specific options before writing; represent distinct manufacture/assembly outputs separately"
+      ],
+      "current_api": [
+        "kicad-cli pcb export gerbers / drill / pos / ipc2581 / odb. Exact options must be capability-checked for installed version; HEAD has differentiated data-set and section selection"
+      ],
+      "proposed_api": [
+        "Export to isolated staging directory with immutable manifest, selected variant/layers/origin/format/units, file list and repeatability checks; no fabrication, upload or payment action"
+      ],
+      "tests": [],
+      "verification_notes": [
+        "qa/tests/cli/test_fab_export_content.py::test_pcb_export_ipc2581_mode_is_data_set and ::test_pcb_export_rejects_unknown_data_set; qa/tests/cli/test_pcb.py::test_pcb_export_drill and ::test_pcb_export_pos_exclude_bom; qa/tests/cli/test_odb_variants.py::test_pcb_export_odb_multiple_variants; source-verified, not run"
+      ]
+    },
+    {
+      "id": "qa.edit-roundtrip",
+      "title": "Editing, placement, commit and reopen verification",
+      "paths": [
+        "qa/tests/eeschema/test_sch_api_handler.cpp",
+        "qa/tests/eeschema/test_sch_api_proto.cpp",
+        "qa/tests/eeschema/test_sch_commit.cpp",
+        "qa/tests/eeschema/test_save_load_schematic.cpp",
+        "qa/tests/pcbnew/test_footprint_load_save.cpp",
+        "qa/tests/pcbnew/test_board_commit.cpp",
+        "qa/tests/pcbnew/test_board_netlist_updater_fpid_change.cpp",
+        "qa/tests/api/test_api_e2e.cpp",
+        "qa/tests/api/api_e2e_utils.h",
+        "qa/data/eeschema/api_kitchen_sink.kicad_sch",
+        "qa/data/pcbnew/api_kitchen_sink.kicad_pcb",
+        "qa/data/pcbnew/api_kitchen_sink.kicad_pro",
+        "qa/data/pcbnew/api_kitchen_sink.kicad_dru"
+      ],
+      "symbols": [
+        "SymbolFieldTakesPrecedenceOverCustomProperty",
+        "RejectedSheetCreateLeavesNoChanges",
+        "FootprintFieldLockRoundTrip",
+        "RelinkKeepsFootprintOnFpidChange",
+        "ServerStartsAndResponds"
+      ],
+      "dependencies": [
+        "Actual matching KiCad editor/headless IPC build where supported; local fixture libraries and copied writable design; DRC/ERC after commit"
+      ],
+      "data_models": [
+        "document/baseline revision, symbol instance UUID, reference and sheet path, footprint/library ID, net-pad mapping, per-item status"
+      ],
+      "algorithms": [
+        "Validate and stage; commit, inspect native object and IDs; save and reopen; identify placement and replay by UUID; rollback/undo must be checked at correct boundary"
+      ],
+      "current_api": [
+        "Nearby schema/write and native commit tests; no local or existing MCP transaction proof"
+      ],
+      "proposed_api": [
+        "Cross-editor acceptance test with one matched fixture project, request replay, stale revision rejection, partial item result, cancel leaves untouched, reconnect/readback and DRC/ERC after reopen"
+      ],
+      "tests": [],
+      "verification_notes": [
+        "Exact named regressions are source-verified, not run; kitchen-sink board and schematic are separate fixtures and not a matched electrical project"
+      ]
+    },
+    {
+      "id": "qa.native-harness",
+      "title": "Local test target registration and discovery",
+      "paths": [
+        "qa/CMakeLists.txt",
+        "qa/tests/CMakeLists.txt",
+        "cmake/KiCadQABuildUtils.cmake",
+        "qa/tests/requirements.txt",
+        "qa/tests/pcbnew/CMakeLists.txt",
+        "qa/tests/eeschema/CMakeLists.txt",
+        "qa/tests/api/CMakeLists.txt",
+        "qa/tests/spice/CMakeLists.txt"
+      ],
+      "symbols": [
+        "qa_all_tests",
+        "qa_python_deps",
+        "qa_cli",
+        "qa_pcbnew",
+        "qa_pcbnew_drc_regression",
+        "qa_pcbnew_other",
+        "qa_eeschema",
+        "qa_api",
+        "qa_spice",
+        "kicad_add_boost_test",
+        "setup_qa_env",
+        "KICAD_TEST_XML_OUTPUT"
+      ],
+      "dependencies": [
+        "Build-time QA toggle; Boost.Test and CTest; pytest, cairosvg, pytest-image-diff, pydantic, numpy; xdist optional for CLI parallel execution; ngspice for SPICE suite"
+      ],
+      "data_models": [
+        "CTest descriptors, suite filters, fixture paths, result logs and optional JUnit XML"
+      ],
+      "algorithms": [
+        "Registers C++ executable/group filters and Python subprocess CLI suite; picks build-tree binaries/resources through QA environment, sets KICAD_CLI to exact built kicad-cli"
+      ],
+      "current_api": [
+        "ctest --test-dir <build> -N; ctest --test-dir <build> --no-tests=error --output-on-failure -R \"^(qa_api|qa_eeschema|qa_cli|qa_spice|qa_pcbnew_.*)$\"",
+        "qa_python is not registered on this SHA; don't assume older guide names"
+      ],
+      "proposed_api": [
+        "Evidence record for selected, ran, passed, failed, skipped and unsupported cases separately"
+      ],
+      "tests": [],
+      "verification_notes": [
+        "Source registrations audited; zero local tests run. Require expected suite names individually as a nonempty combined regex does not guarantee every suite is present."
+      ]
+    },
+    {
+      "id": "qa.rule-fixtures",
+      "title": "DRC/ERC native rule, report, and IPC task regression fixtures",
+      "paths": [
+        "qa/tests/pcbnew/drc/drc_test_utils.cpp",
+        "qa/tests/pcbnew/drc/test_drc_arc_arc_edge_clearance.cpp",
+        "qa/data/pcbnew/drc_arc_arc_edge_clearance/drc_arc_arc_edge_clearance.kicad_pcb",
+        "qa/data/pcbnew/drc_arc_arc_edge_clearance/drc_arc_arc_edge_clearance.kicad_pro",
+        "qa/tests/eeschema/erc/test_erc_unconnected_pins.cpp",
+        "qa/data/eeschema/NoConnectOnPin.kicad_sch",
+        "qa/tests/cli/test_pcb.py",
+        "qa/tests/cli/test_sch.py",
+        "qa/data/cli/basic_test/basic_test.erc.json",
+        "qa/data/cli/basic_test/basic_test.kicad_sch",
+        "qa/data/cli/basic_test/basic_test.kicad_pcb",
+        "qa/data/cli/tied_legacy_zones/bb-tb6612fng.kicad_pcb",
+        "qa/tests/api/test_api_handler_pcb.cpp",
+        "qa/tests/eeschema/test_sch_api_handler.cpp",
+        "pcbnew/api/api_handler_pcb_tasks.cpp",
+        "eeschema/api/api_handler_sch_tasks.cpp",
+        "api/proto/board/board_tasks.proto",
+        "api/proto/schematic/schematic_tasks.proto"
+      ],
+      "symbols": [
+        "DRCArcArcEdgeClearance_InternalContainment",
+        "ERCUnconnectedPinsUsePublishedConnectivity",
+        "test_sch_export_erc",
+        "test_pcb_drc_rejects_unavailable_second_item",
+        "test_pcb_drc_refills_tied_legacy_zones",
+        "StartDrcTaskCompletesWithResults",
+        "StartErcTaskCompletesWithResults",
+        "StartDrcTask",
+        "GetDrcTaskResult",
+        "StartErcTask",
+        "GetErcTaskResult"
+      ],
+      "dependencies": [
+        "KiCad build; DRC connectivity/render geometry, ERC schematic graph; project settings and correct zone policy; CLI or IPC adapter appropriate to runtime KiCad version"
+      ],
+      "data_models": [
+        ".kicad_pcb/.kicad_pro/.kicad_sch fixtures, rule reports, run status, violation code/severity, UUID, location and sheet path"
+      ],
+      "algorithms": [
+        "Compare semantic violation IDs and affected objects; compare CLI/RPC mode explicitly; preserve distinctions between task launch, completion and domain results"
+      ],
+      "current_api": [
+        "kicad-cli pcb drc / sch erc; v11 development source defines typed asynchronous DRC/ERC start/result handlers; capability probe required for installed version"
+      ],
+      "proposed_api": [
+        "Normalized MCP rule findings with units, exact source and tool version; separate task/transport errors from reported violations"
+      ],
+      "tests": [],
+      "verification_notes": [
+        "Existing test cases listed above are source-verified only; add success/known error report, stale fills, parity-disabled context, cancellations and dropped transport"
+      ]
+    },
+    {
+      "id": "render.gal_runtime",
+      "title": "2D GAL backend selection and platform renderer",
+      "paths": [
+        "common/draw_panel_gal.cpp",
+        "common/gal/graphics_abstraction_layer.cpp",
+        "common/gal/gal_modern.cpp",
+        "common/rhi/rhi_platform_device.cpp",
+        "eeschema/sch_draw_panel.cpp",
+        "pcbnew/pcb_draw_panel_gal.cpp"
+      ],
+      "symbols": [
+        "EDA_DRAW_PANEL_GAL::SwitchBackend",
+        "EDA_DRAW_PANEL_GAL::CanvasAfterFailure",
+        "KIGFX::GAL_MODERN",
+        "RhiCreatePlatformDevice"
+      ],
+      "dependencies": [
+        "wxWidgets native canvas handles",
+        "OpenGL",
+        "Cairo",
+        "optional Metal or Vulkan RHI path"
+      ],
+      "data_models": [
+        "GAL_TYPE",
+        "GAL_DISPLAY_OPTIONS",
+        "RHI_DEVICE",
+        "canvas/backend failure state"
+      ],
+      "algorithms": [
+        "Instantiate selected compiled backend; route the modern path to a platform RHI device, handle backend failure/fallback. Active backend depends on build, runtime capability and config."
+      ],
+      "current_api": [
+        "Internal C++ renderer + UI preferences; no externally supported backend selector was verified in this review."
+      ],
+      "proposed_api": [
+        "render.diagnostics() reads active backend, fallback and viewport without modifying preferences; machine render request records backend and validates whether deterministic output is expected."
+      ],
+      "tests": [
+        "qa/tests/common/test_gal_resize_strategy.cpp",
+        "qa/tests/common/test_gal_cursor.cpp",
+        "qa/tests/common/view/test_gal_modern_draw_order.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "render.pcb_3d_job",
+      "title": "Batch PCB 3D image rendering",
+      "paths": [
+        "kicad/cli/command_pcb_render.cpp",
+        "common/jobs/job_pcb_render.cpp",
+        "pcbnew/pcbnew_jobs_handler.cpp",
+        "3d-viewer/3d_canvas/board_adapter.cpp"
+      ],
+      "symbols": [
+        "CLI::PCB_RENDER_COMMAND",
+        "JOB_PCB_RENDER",
+        "PCBNEW_JOBS_HANDLER::JobExportRender",
+        "BOARD_ADAPTER"
+      ],
+      "dependencies": [
+        "CLI job dispatch / PCB face",
+        "board and project model",
+        "3D renderer",
+        "filesystem output"
+      ],
+      "data_models": [
+        "JOB_PCB_RENDER",
+        "image dimensions",
+        "camera/pivot/zoom",
+        "variant",
+        "appearance preset"
+      ],
+      "algorithms": [
+        "Parse render options; validate positive dimensions; load board and resolve variant/preset, adapt camera/lights/materials, write an image artifact independent of GUI docking."
+      ],
+      "current_api": [
+        "kicad-cli pcb render produces a PNG/JPEG image; records media only, not fabrication or STEP export. Probe installed CLI support before passing development-version options."
+      ],
+      "proposed_api": [
+        "pcb.render_async(snapshot, camera, size, variant, appearance, output_format) with capped resource budget, artifact/checksum metadata and warnings for missing model dependencies."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_pcb_render_settings.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "render.view_and_painter",
+      "title": "2D scene, viewport and domain painters",
+      "paths": [
+        "common/view/view.cpp",
+        "eeschema/sch_view.cpp",
+        "eeschema/sch_painter.cpp",
+        "pcbnew/pcb_view.cpp",
+        "pcbnew/pcb_painter.cpp"
+      ],
+      "symbols": [
+        "KIGFX::VIEW::Add",
+        "KIGFX::VIEW::Redraw",
+        "KIGFX::VIEW::Update",
+        "KIGFX::VIEW::SetViewport",
+        "KIGFX::VIEW::ToWorld",
+        "KIGFX::VIEW::ToScreen",
+        "SCH_PAINTER::Draw",
+        "PCB_PAINTER::Draw"
+      ],
+      "dependencies": [
+        "2D GAL",
+        "application item and layer model",
+        "drawing transforms",
+        "view redraw caching"
+      ],
+      "data_models": [
+        "VIEW",
+        "VIEW_ITEM",
+        "VIEW layer and draw priority",
+        "PAINTER",
+        "BOX2D"
+      ],
+      "algorithms": [
+        "Index view items, transform world and screen coordinates, invalidate items/layers for redraw, and dispatch the editor painter by type and layer. Display coordinates are not serialized geometry."
+      ],
+      "current_api": [
+        "Board active/visible-layer and FocusOnItems commands are present; do not treat these as a general headless 2D screenshot API."
+      ],
+      "proposed_api": [
+        "view.inspect(document, area, projection) returns stable item refs and coordinate metadata; view.capture on a committed snapshot as a separate expendable image artifact; retain semantic model queries."
+      ],
+      "tests": [
+        "qa/tests/common/view/test_view_null_safety.cpp",
+        "qa/tests/common/view/test_zoom_controller.cpp",
+        "qa/tests/eeschema/test_sch_view_layer_order.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "render.viewer_3d",
+      "title": "Interactive 3D viewer, board adapter and render pipelines",
+      "paths": [
+        "pcbnew/pcb_base_frame.cpp",
+        "pcbnew/menubar_pcb_editor.cpp",
+        "3d-viewer/3d_viewer/eda_3d_viewer_frame.cpp",
+        "3d-viewer/3d_canvas/eda_3d_canvas.cpp",
+        "3d-viewer/3d_canvas/board_adapter.cpp",
+        "3d-viewer/3d_rendering/render_3d_base.h",
+        "3d-viewer/3d_rendering/opengl/create_scene.cpp",
+        "3d-viewer/3d_rendering/raytracing/create_scene.cpp"
+      ],
+      "symbols": [
+        "PCB_BASE_FRAME::CreateAndShow3D_Frame",
+        "EDA_3D_VIEWER_FRAME::ReloadRequest",
+        "EDA_3D_VIEWER_FRAME::Redraw",
+        "EDA_3D_CANVAS::ReloadRequest",
+        "BOARD_ADAPTER::CreateLayers",
+        "RENDER_3D_BASE"
+      ],
+      "dependencies": [
+        "BOARD",
+        "3D model cache",
+        "camera",
+        "OpenGL and raytracing scene builders"
+      ],
+      "data_models": [
+        "BOARD_ADAPTER",
+        "BOARD",
+        "S3D_CACHE",
+        "CAMERA",
+        "appearance presets"
+      ],
+      "algorithms": [
+        "Derive display layers/polygon from board geometry and appearance, pair with camera/model cache, rebuild on request and render via separate 3D facilities."
+      ],
+      "current_api": [
+        "Native PCB View > 3D Viewer and exported render job. No public 3D camera-control IPC verified against this revision."
+      ],
+      "proposed_api": [
+        "preview3d.viewport describe/capture as optional GUI feature, plus report visible variant/model assets and pin render revision; resolve by known-good model files and record missing assets."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_3d_viewer_layer_presets.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "rules.board-and-custom",
+      "title": "Inspect board constraints and separately stage custom rules",
+      "paths": [
+        "api/proto/board/board_commands.proto",
+        "pcbnew/api/api_handler_pcb.cpp",
+        "pcbnew/board_design_settings.cpp",
+        "pcbnew/drc/drc_rule_parser.cpp"
+      ],
+      "symbols": [
+        "API_HANDLER_PCB::handleGetBoardDesignRules",
+        "API_HANDLER_PCB::handleSetCustomDesignRules",
+        "DRC_RULES_PARSER"
+      ],
+      "dependencies": [
+        "engine.rules_resolve",
+        "io.project-settings"
+      ],
+      "data_models": [
+        "BoardDesignRulesResponse",
+        "CustomRulesResponse",
+        ".kicad_dru"
+      ],
+      "algorithms": [
+        "Serialize submitted custom rules, parse before write; empty rule list can remove an existing sidecar."
+      ],
+      "current_api": [
+        "Registered board design rules and custom rule getters/setters."
+      ],
+      "proposed_api": [
+        "Preview normalized rules, file digest and changes; explicit transactional sidecar backup before any write."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_board_design_settings.cpp",
+        "qa/tests/pcbnew/test_import_design_rules.cpp"
+      ],
+      "verification_notes": [
+        "A setter can change disk independently of board undo; reject clear-all and incomplete sidecar recovery.",
+        "Check malformed/empty/stale input preserves original file; approved valid change survives reopen and correct DRC rule fires.",
+        "Pinned source inspection; related tests are pointers, not new test executions."
+      ]
+    },
+    {
+      "id": "rules.project-netclasses",
+      "title": "Resolve and stage project net-class assignments",
+      "paths": [
+        "api/proto/common/commands/project_commands.proto",
+        "common/api/api_handler_common.cpp",
+        "common/project/net_settings.cpp"
+      ],
+      "symbols": [
+        "API_HANDLER_COMMON::handleGetNetClasses",
+        "API_HANDLER_COMMON::handleSetNetClasses",
+        "API_HANDLER_COMMON::handleSetNetClassAssignments"
+      ],
+      "dependencies": [
+        "io.project-settings",
+        "engine.rules_resolve"
+      ],
+      "data_models": [
+        "NET_SETTINGS",
+        "NETCLASS",
+        "MapMergeMode"
+      ],
+      "algorithms": [
+        "Deserialize net classes, merge or replace the map, update settings and notify clients."
+      ],
+      "current_api": [
+        "Project IPC has registered getters/setters; replace is not equivalent to a single update."
+      ],
+      "proposed_api": [
+        "Preview assignment and effective rule deltas for named nets; version settings as well as board data."
+      ],
+      "tests": [
+        "qa/tests/common/test_net_settings.cpp",
+        "qa/tests/common/test_netclass.cpp"
+      ],
+      "verification_notes": [
+        "Do not use replace-all as a default or assume a BOARD_COMMIT rolls back project settings.",
+        "After apply and reopen, unaffected classes persist and actual target nets resolve to intended rules; revert settings explicitly.",
+        "Pinned source inspection; related tests are pointers, not new test executions."
+      ]
+    },
+    {
+      "id": "simulation.spice-netlist-and-engine",
+      "title": "SPICE netlist export versus actual ngspice analysis",
+      "paths": [
+        "kicad/cli/command_sch_export_netlist.cpp",
+        "api/proto/schematic/schematic_jobs.proto",
+        "eeschema/netlist_exporters/netlist_exporter_spice.cpp",
+        "eeschema/sim/spice_circuit_model.cpp",
+        "eeschema/sim/ngspice.cpp",
+        "eeschema/sim/simulator_frame.cpp",
+        "cmake/Findngspice.cmake",
+        "qa/tests/spice/CMakeLists.txt",
+        "qa/tests/spice/test_netlist_exporter_spice.cpp",
+        "qa/tests/spice/test_sim_regressions.cpp",
+        "qa/data/eeschema/spice_netlists/multiunit_repeat_opamp/multiunit_repeat_opamp.kicad_sch",
+        "qa/data/eeschema/spice_netlists/multiunit_repeat_opamp/uopamp_single.lib.spice"
+      ],
+      "symbols": [
+        "NETLIST_EXPORTER_SPICE::ReadSchematicAndLibraries",
+        "NETLIST_EXPORTER_SPICE::collectUnitPinMaps",
+        "NETLIST_EXPORTER_SPICE::DoWriteNetlist",
+        "SPICE_CIRCUIT_MODEL::WriteDirectives",
+        "NGSPICE::LoadNetlist",
+        "NGSPICE::Run",
+        "NGSPICE::GetRealVector",
+        "SNF_SPICE",
+        "SNF_SPICE_MODEL"
+      ],
+      "dependencies": [
+        "ngspice library/codemodels and simulator settings; model includes and libraries with validated resolution; schematic net connectivity"
+      ],
+      "data_models": [
+        "SPICE/spicemodel netlist, hierarchical instance and pin map, analysis directives, real/complex traces and units"
+      ],
+      "algorithms": [
+        "Resolve model and pins from the schematic, write deterministic devices/models/includes/directives; simulator separately loads and executes the netlist and returns vectors"
+      ],
+      "current_api": [
+        "kicad-cli sch export netlist --format spice / spicemodel; export is not simulation. Native simulator engine and UI are present. No first-class simulation runner was found in the audited schematic CLI/API paths; do not present it as shipped IPC parity"
+      ],
+      "proposed_api": [
+        "MVP export/read report only; if simulation is added later, version-match and pin the separate engine, operate only on user-approved local model inputs, bound runtime and produce simulation metadata/results independently of export"
+      ],
+      "tests": [],
+      "verification_notes": [
+        "qa/tests/spice/test_netlist_exporter_spice.cpp::MultiUnitRepeatOpampSimulates, ::RepeatedExportIsDeterministic; qa/tests/spice/test_sim_regressions.cpp::ImmediateSBCKT, ::SimulatorOptionsPrecedeSchematicOptions; source-verified not run"
+      ]
+    },
+    {
+      "id": "stackup.enabled-layer-set",
+      "title": "Read and change enabled layers and copper count",
+      "paths": [
+        "api/proto/board/board_commands.proto",
+        "pcbnew/api/api_handler_board.cpp",
+        "pcbnew/api/api_handler_pcb.cpp"
+      ],
+      "symbols": [
+        "API_HANDLER_BOARD::handleGetBoardEnabledLayers",
+        "API_HANDLER_PCB::handleSetBoardEnabledLayers",
+        "RemoveAllItemsOnLayer"
+      ],
+      "dependencies": [
+        "edit.pcb_workspace"
+      ],
+      "data_models": [
+        "LSET",
+        "PCB_LAYER_ID",
+        "copper_layer_count"
+      ],
+      "algorithms": [
+        "Validate supported even copper count, normalize masks, retain required layers; nodes on disabled layers may be removed."
+      ],
+      "current_api": [
+        "Registered GetBoardEnabledLayers and SetBoardEnabledLayers; protocol warns removed layer contents cannot be undone."
+      ],
+      "proposed_api": [
+        "Read first. No reduction on populated layers through an ordinary edit tool."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_fab_stackup.cpp"
+      ],
+      "verification_notes": [
+        "Test link concerns stackup representation, not destructive layer reduction. Copper count does not configure the dielectric stackup.",
+        "Disposable board: six copper layers round trip; removing a populated layer is refused before native mutation.",
+        "Pinned source inspection; related tests are pointers, not new test executions."
+      ]
+    },
+    {
+      "id": "stackup.physical-laminate",
+      "title": "Inspect laminate stackup and identify unsupported IPC write",
+      "paths": [
+        "api/proto/board/board_commands.proto",
+        "pcbnew/api/api_handler_board.cpp",
+        "pcbnew/board_stackup_manager/board_stackup.cpp",
+        "pcbnew/board_stackup_manager/panel_board_stackup.cpp"
+      ],
+      "symbols": [
+        "API_HANDLER_BOARD::handleGetStackup",
+        "GetBoardStackup",
+        "UpdateBoardStackup"
+      ],
+      "dependencies": [
+        "stackup.enabled-layer-set",
+        "fabricator-approved stackup"
+      ],
+      "data_models": [
+        "BoardStackup",
+        "BOARD_STACKUP"
+      ],
+      "algorithms": [
+        "Use native stackup description, not copper layer count, to represent conductive and dielectric layers."
+      ],
+      "current_api": [
+        "GetBoardStackup registered. UpdateBoardStackup is marked not yet implemented in board_commands.proto; no registered writer at pin."
+      ],
+      "proposed_api": [
+        "Propose validated staged laminate edit only after native implementation and undo verification."
+      ],
+      "tests": [
+        "qa/tests/pcbnew/test_fab_stackup.cpp"
+      ],
+      "verification_notes": [
+        "Do not advertise six-layer impedance-controlled stackup creation via SetBoardEnabledLayers.",
+        "Round-trip exact layer order, materials and thickness against a supplied fabrication spec; unsupported writer must return unavailable.",
+        "Pinned source inspection; related tests are pointers, not new test executions."
+      ]
+    },
+    {
+      "id": "suite.document_lifecycle",
+      "title": "Typed document open, create, save and close",
+      "paths": [
+        "api/proto/common/commands/project_commands.proto",
+        "api/proto/common/commands/editor_commands.proto",
+        "common/api/api_handler_common.cpp",
+        "eeschema/api/api_handler_sch.cpp",
+        "pcbnew/api/api_handler_pcb.cpp"
+      ],
+      "symbols": [
+        "API_HANDLER_COMMON::handleOpenDocument",
+        "API_HANDLER_COMMON::handleCreateDocument",
+        "API_HANDLER_COMMON::handleCloseDocument",
+        "API_HANDLER_PCB::handleGetOpenDocuments",
+        "API_HANDLER_SCH::handleGetOpenDocuments"
+      ],
+      "dependencies": [
+        "public Protobuf IPC",
+        "application mode",
+        "editor frames",
+        "project path scope"
+      ],
+      "data_models": [
+        "DocumentSpecifier",
+        "DocumentType",
+        "OpenDocumentResponse",
+        "SaveOptions"
+      ],
+      "algorithms": [
+        "Resolve host and typed target; allocate or find open document; handle per-editor save options and lifecycle policies; avoid reading disk as a substitute for a dirty live document."
+      ],
+      "current_api": [
+        "OpenDocument, CreateDocument, CloseDocument, CloseAllDocuments, GetOpenDocuments, SaveDocument; SaveDocumentAs and SaveCopyOfDocument depend on the target editor and handler.",
+        "API_HANDLER_COMMON returns AS_UNIMPLEMENTED when the running mode did not install the applicable document callback; a declared command is not proof of mode support."
+      ],
+      "proposed_api": [
+        "document.open/read_snapshot/close with canonical paths, explicit dirty handling, revision provenance and typed mode errors; add durable session-neutral IDs without treating UI tabs as canonical identity."
+      ],
+      "tests": [
+        "qa/tests/api/test_api_e2e.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "suite.manager",
+      "title": "Project Manager shell and launcher",
+      "paths": [
+        "kicad/kicad.cpp",
+        "kicad/kicad_manager_frame.cpp",
+        "kicad/menubar.cpp",
+        "kicad/project_tree_pane.cpp",
+        "kicad/tools/kicad_manager_control.cpp"
+      ],
+      "symbols": [
+        "KICAD_MANAGER_FRAME",
+        "KICAD_MANAGER_FRAME::setupTools",
+        "KICAD_MANAGER_FRAME::OpenProjectTreeFile",
+        "KICAD_MANAGER_FRAME::OpenLibraryPart"
+      ],
+      "dependencies": [
+        "wxWidgets/wxAUI",
+        "KIWAY",
+        "SETTINGS_MANAGER"
+      ],
+      "data_models": [
+        "project tree pane",
+        "launcher notebook",
+        "jobset tabs",
+        "managed editor frames"
+      ],
+      "algorithms": [
+        "Construct wxAUI project tree/notebook/launcher; dispatch manager actions to typed file/document handlers; present dirty project state on close."
+      ],
+      "current_api": [
+        "OpenDocument, CreateDocument, CloseDocument and CloseAllDocuments are registered in API_HANDLER_COMMON; manager window/tab arrangement is not part of these contracts."
+      ],
+      "proposed_api": [
+        "workspace.describe() -> project root and active document IDs with capabilities; make panel/window visibility a clearly separate UI operation."
+      ],
+      "tests": [
+        "qa/tests/api/test_api_e2e.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "suite.module_lifecycle",
+      "title": "In-process KiWay and KiFace module lifecycle",
+      "paths": [
+        "common/kiway.cpp",
+        "common/single_top.cpp",
+        "include/kiway.h",
+        "eeschema/eeschema.cpp",
+        "pcbnew/pcbnew.cpp",
+        "eeschema/CMakeLists.txt",
+        "pcbnew/CMakeLists.txt"
+      ],
+      "symbols": [
+        "KIWAY::KiFACE",
+        "KIWAY::Player",
+        "KIWAY::PlayersClose",
+        "KIWAY::ExpressMail",
+        "KIWAY::ProcessJob",
+        "KIFACE_GETTER",
+        "IFACE::OnKifaceStart",
+        "IFACE::CreateKiWindow"
+      ],
+      "dependencies": [
+        "native shared modules",
+        "wxWidgets",
+        "build and platform loader"
+      ],
+      "data_models": [
+        "KIWAY",
+        "KIFACE",
+        "KIWAY_PLAYER",
+        "FACE_T",
+        "FRAME_T",
+        "MAIL_T"
+      ],
+      "algorithms": [
+        "Resolve an editor face, create/reuse player frames, fan out close requests, route internal messages and job operations. Standalone executable launchers are distinct from module factories."
+      ],
+      "current_api": [
+        "Internal C++ module ABI and manager plumbing, not an MCP or direct external protocol. Public document commands may use it behind the API handler."
+      ],
+      "proposed_api": [
+        "service.discover() with documented limits per app mode, plugin capability IDs independent of native frame enums; do not expose raw KIWAY mail."
+      ],
+      "tests": [],
+      "verification_notes": []
+    },
+    {
+      "id": "suite.project_store",
+      "title": "Project creation, opening and settings persistence",
+      "paths": [
+        "kicad/kicad_manager_frame.cpp",
+        "kicad/project_template.cpp",
+        "common/settings/settings_manager.cpp",
+        "common/project/project_file.cpp",
+        "common/project/project_local_settings.cpp",
+        "include/project.h"
+      ],
+      "symbols": [
+        "KICAD_MANAGER_FRAME::CreateNewProject",
+        "KICAD_MANAGER_FRAME::LoadProject",
+        "KICAD_MANAGER_FRAME::CloseProject",
+        "SETTINGS_MANAGER::LoadProject",
+        "SETTINGS_MANAGER::UnloadProject",
+        "SETTINGS_MANAGER::SaveProject"
+      ],
+      "dependencies": [
+        "KiCad native project and local settings",
+        "JSON settings",
+        "filesystem",
+        "lock handling"
+      ],
+      "data_models": [
+        "PROJECT",
+        "PROJECT_FILE",
+        ".kicad_pro",
+        ".kicad_prl"
+      ],
+      "algorithms": [
+        "Resolve project path/scope, load project-specific settings and track active project; separate durable shared data from machine/user state; honor explicit save and close behavior."
+      ],
+      "current_api": [
+        "OpenDocument with project document type is tested. Net classes, assignments and text variable getters/setters are in project commands; individual setters have separate scopes."
+      ],
+      "proposed_api": [
+        "project.plan_create(target, template) with write manifest; explicit project.open()/project.close(dirty_policy) bound to canonical workspace roots; preference revisions and no silent close/discard."
+      ],
+      "tests": [
+        "qa/tests/common/test_settings_manager.cpp",
+        "qa/tests/common/test_project_local_settings.cpp",
+        "qa/tests/api/test_api_e2e.cpp"
+      ],
+      "verification_notes": []
+    },
+    {
+      "id": "sync.forward-annotation",
+      "title": "Preview and transfer schematic changes to the board",
+      "paths": [
+        "api/proto/common/commands/annotation_commands.proto",
+        "pcbnew/api/api_handler_pcb.cpp",
+        "pcbnew/netlist_reader/board_netlist_updater.cpp"
+      ],
+      "symbols": [
+        "API_HANDLER_PCB::handleUpdateBoardFromSchematic",
+        "UpdateBoardFromSchematic",
+        "ApplySchematicNetlist"
+      ],
+      "dependencies": [
+        "edit.schematic_workspace",
+        "edit.pcb_workspace",
+        "matched open editor pair"
+      ],
+      "data_models": [
+        "DocumentSpecifier",
+        "ForwardAnnotationSettings",
+        "ForwardAnnotationResponse"
+      ],
+      "algorithms": [
+        "PCB validates board, requests the open schematic netlist over KIWAY, then applies native forward-annotation settings and reports counts."
+      ],
+      "current_api": [
+        "Registered UpdateBoardFromSchematic supports dry_run; open commit or busy editor can refuse it."
+      ],
+      "proposed_api": [
+        "Preview on exact two document revisions; permit validated approved apply once."
+      ],
+      "tests": [
+        "qa/tests/api/test_api_pcb_annotation.cpp",
+        "qa/tests/pcbnew/test_board_netlist_updater_fpid_change.cpp"
+      ],
+      "verification_notes": [
+        "Never enable override_locks, deletion, relinking or field removal implicitly; human-readable report is not API-stable.",
+        "Prove dry run never changes either model; detect concurrent changes, verify UUID-linked footprints, save/reopen parity and undo.",
+        "Pinned source inspection; related tests are pointers, not new test executions."
+      ]
+    }
+  ],
+  "discovery_policy": {
+    "purpose": "Navigation only. Neither a catalog row nor a declared protobuf message makes a tool callable.",
+    "mcp_authority": "Negotiate tools/list on the actual stdio session, then check alam_cad_catalog availability; never synthesize tool names from this register.",
+    "source_checkpoint": "8ddc580779a8f4aff21e9ec099c4a60d6b760bf5",
+    "current_tool_names": [
+      "alam_cad_server_info",
+      "alam_cad_catalog",
+      "alam_cad_run_check"
+    ],
+    "observed_limits": "At checkpoint: saved snapshots only. run_check requires a configured native engine and an allowlisted project. No live editor write tools. Native source at source_revision is not evidence of a packaged Windows binary.",
+    "default_for_unlisted_operation": "No independent MCP availability established. Consult runtime catalog, exposure and evidence; do not translate proposed APIs into executable calls.",
+    "operation_evidence": {
+      "inspect.schematic-hierarchy-net-membership": {
+        "native_access": "registered_native_read",
+        "mcp_exposure": "not_exposed",
+        "acceptance": "Repeated-sheet fixture: same symbol definition on two instances remains distinguishable; reject stale snapshots and busy states."
+      },
+      "sync.forward-annotation": {
+        "native_access": "registered_native_preview_and_mutation",
+        "mcp_exposure": "not_exposed",
+        "acceptance": "Prove dry run never changes either model; detect concurrent changes, verify UUID-linked footprints, save/reopen parity and undo."
+      },
+      "stackup.enabled-layer-set": {
+        "native_access": "registered_native_destructive_mutation",
+        "mcp_exposure": "not_exposed",
+        "acceptance": "Disposable board: six copper layers round trip; removing a populated layer is refused before native mutation."
+      },
+      "stackup.physical-laminate": {
+        "native_access": "registered_native_read_write_unimplemented",
+        "mcp_exposure": "not_exposed",
+        "acceptance": "Round-trip exact layer order, materials and thickness against a supplied fabrication spec; unsupported writer must return unavailable."
+      },
+      "rules.project-netclasses": {
+        "native_access": "registered_native_project_mutation",
+        "mcp_exposure": "not_exposed",
+        "acceptance": "After apply and reopen, unaffected classes persist and actual target nets resolve to intended rules; revert settings explicitly."
+      },
+      "rules.board-and-custom": {
+        "native_access": "registered_native_sidecar_mutation",
+        "mcp_exposure": "not_exposed",
+        "acceptance": "Check malformed/empty/stale input preserves original file; approved valid change survives reopen and correct DRC rule fires."
+      },
+      "inspect.board-connected-items": {
+        "native_access": "registered_native_read",
+        "mcp_exposure": "not_exposed",
+        "acceptance": "Compare a known connected and a broken fixture with native reports and detect missing requested identities."
+      },
+      "analysis.transmission-line": {
+        "native_access": "native_calculator_only",
+        "mcp_exposure": "not_exposed",
+        "acceptance": "Known model vectors and analysis/synthesis round trips pass; cross-check an approved stackup and record limits before assigning rules."
+      }
+    },
+    "tool_name_scope": "Default launch; operator options may add separately gated tools. Always use the live server catalog.",
+    "optional_tool_groups": {
+      "intent_readonly": {
+        "flag": "--memory-settings",
+        "tools": [
+          "alam_cad_memory_index",
+          "alam_cad_memory_record"
+        ],
+        "scope": "One pinned metadata revision in a private local journal, 1-16 approved records; no CAD or journal writes. No automatic access to current head.",
+        "source": "alam-cad/project_memory/memory_view.py",
+        "transport_test": "alam-cad/project_memory/test_memory_stdio.py"
+      }
+    }
+  }
+}

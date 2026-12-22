@@ -1,0 +1,513 @@
+{
+  "revision": "21c0b5da2e46631cec552301ff320019c7191379",
+  "base": "https://gitlab.com/kicad/code/kicad/-/raw/21c0b5da2e46631cec552301ff320019c7191379/",
+  "files": {
+    "kicad/kicad.cpp": {
+      "git_blob_id": "2bc20a0e9bfa2e92cfcfa50a687f05ca7b9a89f5",
+      "lines": 747,
+      "anchors": [
+        271
+      ],
+      "anchors_valid": true
+    },
+    "kicad/kicad_manager_frame.cpp": {
+      "git_blob_id": "6601a738c8c7ecdc65625b9b145755bf6b25dc2d",
+      "lines": 2025,
+      "anchors": [
+        260,
+        260
+      ],
+      "anchors_valid": true
+    },
+    "kicad/CMakeLists.txt": {
+      "git_blob_id": "c7adb9d13fc43e0feafa40d2ecce6e40ad7aa338",
+      "lines": 316,
+      "anchors": [
+        140
+      ],
+      "anchors_valid": true
+    },
+    "common/kiway.cpp": {
+      "git_blob_id": "94ee2b6bb163990b30cf5f6d58608de1dc70d43e",
+      "lines": 894,
+      "anchors": [
+        217,
+        435,
+        545,
+        799
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/CMakeLists.txt": {
+      "git_blob_id": "ca5f6831ee0875b8e8de43c3a4d50d7fa169f477",
+      "lines": 918,
+      "anchors": [
+        701
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/CMakeLists.txt": {
+      "git_blob_id": "6978a7aa33fdfd59b72b7106dff74949fb8d0751",
+      "lines": 940,
+      "anchors": [
+        743
+      ],
+      "anchors_valid": true
+    },
+    "CMakeLists.txt": {
+      "git_blob_id": "7d134ba1dca473ed54df3f4ca17fcf1418c87b61",
+      "lines": 1218,
+      "anchors": [
+        1141,
+        1141
+      ],
+      "anchors_valid": true
+    },
+    "libs/CMakeLists.txt": {
+      "git_blob_id": "264f55828f254632ce258ab33ab90b2bf91741cd",
+      "lines": 26,
+      "anchors": [],
+      "anchors_valid": true
+    },
+    "common/settings/settings_manager.cpp": {
+      "git_blob_id": "7544fd3c00367e41f837e080efaa6821a07dae93",
+      "lines": 1916,
+      "anchors": [
+        1031
+      ],
+      "anchors_valid": true
+    },
+    "common/tool/tool_manager.cpp": {
+      "git_blob_id": "547e29223ee906546b132c2bc347f1564c9e32e8",
+      "lines": 1338,
+      "anchors": [
+        1104,
+        1104
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/schematic.h": {
+      "git_blob_id": "cacd2303bcc57f4e60529ec6cae299ef106e0d2c",
+      "lines": 1001,
+      "anchors": [
+        164
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/sch_screen.h": {
+      "git_blob_id": "038243f7f234338d4bcc05298ed85ab0e7e376bf",
+      "lines": 992,
+      "anchors": [
+        106
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/sch_commit.cpp": {
+      "git_blob_id": "187d859326716bb88f5452ffe7586622de3dbcd9",
+      "lines": 919,
+      "anchors": [
+        618
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/connectivity/conn_overview.h": {
+      "git_blob_id": "397ddac4477baecb80228ae51c04ad72c4550e29",
+      "lines": 303,
+      "anchors": [
+        32
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/board.h": {
+      "git_blob_id": "5a232ed27f85c0664fbe9a179b6331e553e5492a",
+      "lines": 2032,
+      "anchors": [
+        411
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/board.cpp": {
+      "git_blob_id": "89d594992a39ddc7b49999222c48cb262c51ee92",
+      "lines": 4499,
+      "anchors": [
+        369
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/board_commit.cpp": {
+      "git_blob_id": "5c2d4eb25752a1f18d9701f399db61ad020e680c",
+      "lines": 1153,
+      "anchors": [
+        224
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/router/pns_router.cpp": {
+      "git_blob_id": "ac9093d023a78621efb389b8c61070eb3cdbba2c",
+      "lines": 1214,
+      "anchors": [
+        481
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/zone_filler.cpp": {
+      "git_blob_id": "9be362e8453319bef2bb588bdb43fd12ca907f69",
+      "lines": 5054,
+      "anchors": [
+        970
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/sch_io/sch_io_mgr.cpp": {
+      "git_blob_id": "39b83ad9a3c3bd9423358d6b905b0ebf8565e7f7",
+      "lines": 376,
+      "anchors": [
+        73
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/pcb_io/pcb_io_mgr.cpp": {
+      "git_blob_id": "47def71b264d0f67f0f20a5306182b29f418394b",
+      "lines": 462,
+      "anchors": [
+        76
+      ],
+      "anchors_valid": true
+    },
+    "kicad/kicad_cli.cpp": {
+      "git_blob_id": "aa7d2aae8dcf285cbf777347ab648020cd851212",
+      "lines": 904,
+      "anchors": [
+        152
+      ],
+      "anchors_valid": true
+    },
+    "kicad/cli/command_sch_erc.cpp": {
+      "git_blob_id": "d553405bae32c236f71496f3dc64a57df03b201c",
+      "lines": 155,
+      "anchors": [
+        83,
+        83
+      ],
+      "anchors_valid": true
+    },
+    "kicad/cli/command_pcb_drc.cpp": {
+      "git_blob_id": "19794a749496aa58c636878b7041f033cf01659b",
+      "lines": 187,
+      "anchors": [
+        106,
+        106
+      ],
+      "anchors_valid": true
+    },
+    "gerbview/CMakeLists.txt": {
+      "git_blob_id": "a5c0d2cde39cb7ac74a3d614a6811766b55ce498",
+      "lines": 248,
+      "anchors": [
+        108
+      ],
+      "anchors_valid": true
+    },
+    "cvpcb/CMakeLists.txt": {
+      "git_blob_id": "89d66e4ad01de1dff501cd8a7cdb0c92f0e607b5",
+      "lines": 114,
+      "anchors": [
+        59
+      ],
+      "anchors_valid": true
+    },
+    "pagelayout_editor/CMakeLists.txt": {
+      "git_blob_id": "fdfd3b8d52bbb5161e44e154417ebafe82cfb0a0",
+      "lines": 192,
+      "anchors": [
+        77
+      ],
+      "anchors_valid": true
+    },
+    "pcb_calculator/CMakeLists.txt": {
+      "git_blob_id": "dc5c5df0df5fcef11d250fec0f4a05ed8b7f16ed",
+      "lines": 265,
+      "anchors": [
+        93
+      ],
+      "anchors_valid": true
+    },
+    "3d-viewer/3d_rendering/render_3d_base.h": {
+      "git_blob_id": "40fef2252c065e51f044e85c8a1707e3b912b35f",
+      "lines": 147,
+      "anchors": [
+        38,
+        41
+      ],
+      "anchors_valid": true
+    },
+    "common/mdw/mdw_framework.h": {
+      "git_blob_id": "3d8fef2e6b26b7aa846093b0de019fc2be1f0d1a",
+      "lines": 252,
+      "anchors": [
+        26
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/sch_edit_frame.cpp": {
+      "git_blob_id": "824d68062edfb033b5890f3bf41b3a161a5e27cf",
+      "lines": 3734,
+      "anchors": [
+        256,
+        746
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/pcb_edit_frame.cpp": {
+      "git_blob_id": "431ac615f8f2c6ca108855f15df219362f9acc77",
+      "lines": 3411,
+      "anchors": [
+        343,
+        1117
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/symbol_editor/menubar_symbol_editor.cpp": {
+      "git_blob_id": "0d1f220eaa615d5b4733a73c24e629074ca5e231",
+      "lines": 220,
+      "anchors": [],
+      "anchors_valid": true
+    },
+    "pcbnew/menubar_footprint_editor.cpp": {
+      "git_blob_id": "ec9c10cdd2ec2fa7b37e86da14a24c8dd3530db3",
+      "lines": 285,
+      "anchors": [],
+      "anchors_valid": true
+    },
+    "common/view/view.cpp": {
+      "git_blob_id": "2023d5a101d7fed606184e7abb37db29dab8045b",
+      "lines": 2817,
+      "anchors": [
+        367,
+        1706,
+        2638
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/sch_painter.cpp": {
+      "git_blob_id": "20992323c049a0f298efc95c0ef76ce1e2446011",
+      "lines": 3908,
+      "anchors": [
+        115
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/pcb_painter.cpp": {
+      "git_blob_id": "ced39112fed825682ad1296edf2bc7ed6a7a7d81",
+      "lines": 4482,
+      "anchors": [
+        877
+      ],
+      "anchors_valid": true
+    },
+    "common/draw_panel_gal.cpp": {
+      "git_blob_id": "2a34fbae95f1876f6bdbeab00f85c150c2e90285",
+      "lines": 1987,
+      "anchors": [
+        1499
+      ],
+      "anchors_valid": true
+    },
+    "common/rhi/rhi_platform_device.cpp": {
+      "git_blob_id": "4b4b0ef5dc7d11cdc43c1ab43ddcd72ebff426f8",
+      "lines": 49,
+      "anchors": [
+        32
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/menubar.cpp": {
+      "git_blob_id": "e2b5d6a598f76b8629986dc8acc1021c4462f834",
+      "lines": 393,
+      "anchors": [
+        252,
+        293
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/tools/sch_actions.cpp": {
+      "git_blob_id": "ca491d58cd858a0ffed998905a047e1035d7a489",
+      "lines": 2067,
+      "anchors": [
+        516,
+        45
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/tools/sch_drawing_tools.cpp": {
+      "git_blob_id": "2928f0217677ffff921387f9d039a01eb95a470e",
+      "lines": 3431,
+      "anchors": [
+        3407
+      ],
+      "anchors_valid": true
+    },
+    "qa/tests/eeschema/test_sch_symbol.cpp": {
+      "git_blob_id": "7c136730cceb70ba1f04152a941ecba9a6ff3114",
+      "lines": 1563,
+      "anchors": [
+        78
+      ],
+      "anchors_valid": true
+    },
+    "qa/tests/eeschema/test_sch_commit.cpp": {
+      "git_blob_id": "126eeb622f229ea96bba8015415fc40919160fa1",
+      "lines": 484,
+      "anchors": [
+        75
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/menubar_pcb_editor.cpp": {
+      "git_blob_id": "a172920d44fc359b9978dab6bd8726ace716495a",
+      "lines": 532,
+      "anchors": [
+        305,
+        432,
+        416
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/tools/pcb_actions.cpp": {
+      "git_blob_id": "5f0cc40063fcb6c229a3b34baf9bae95650d4969",
+      "lines": 3484,
+      "anchors": [
+        1929,
+        818
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/tools/board_editor_control.cpp": {
+      "git_blob_id": "f9de1adaf4bc6bb8a95b9ca88f0f26059694c5d3",
+      "lines": 2482,
+      "anchors": [
+        2444,
+        911
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/dialogs/dialog_update_pcb.cpp": {
+      "git_blob_id": "c2a032cda95a8330efda527e6a6b2d96f20f21d7",
+      "lines": 176,
+      "anchors": [
+        81
+      ],
+      "anchors_valid": true
+    },
+    "qa/tests/pcbnew/test_board_netlist_updater_fpid_change.cpp": {
+      "git_blob_id": "917807863950ccfc8e4c982bcf5270dce64718ac",
+      "lines": 147,
+      "anchors": [
+        88
+      ],
+      "anchors_valid": true
+    },
+    "qa/tests/pcbnew/test_board_commit.cpp": {
+      "git_blob_id": "eac09d37e2fa550567e35d6f474433bd7f238758",
+      "lines": 442,
+      "anchors": [],
+      "anchors_valid": true
+    },
+    "eeschema/tools/sch_inspection_tool.cpp": {
+      "git_blob_id": "e844be18cd3fc503229f00af9855802ca6101278",
+      "lines": 1386,
+      "anchors": [
+        1362
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/dialogs/dialog_erc.cpp": {
+      "git_blob_id": "392be271c69909fbf5cdc38071ed7f56de5dfced",
+      "lines": 1211,
+      "anchors": [
+        495
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/erc/erc.cpp": {
+      "git_blob_id": "7a32d252f63094603e58bbbda40fe5d8e21ad381",
+      "lines": 3903,
+      "anchors": [
+        3645
+      ],
+      "anchors_valid": true
+    },
+    "eeschema/eeschema_jobs_handler.cpp": {
+      "git_blob_id": "768654562359be24942ba7d4d2b26c9fec9067f8",
+      "lines": 4018,
+      "anchors": [
+        1466
+      ],
+      "anchors_valid": true
+    },
+    "qa/tests/eeschema/erc/test_erc_unconnected_pins.cpp": {
+      "git_blob_id": "6902bcb94f44a42fb9717c29564f5bbccde2b6b5",
+      "lines": 169,
+      "anchors": [
+        38
+      ],
+      "anchors_valid": true
+    },
+    "qa/tests/cli/test_sch.py": {
+      "git_blob_id": "7de4896114ca865929974bf247bf088675fb85d9",
+      "lines": 460,
+      "anchors": [
+        338
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/tools/drc_tool.cpp": {
+      "git_blob_id": "f5afc86318c97b5a6dea185c99132c450ccd6617",
+      "lines": 414,
+      "anchors": [
+        408
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/dialogs/dialog_drc.cpp": {
+      "git_blob_id": "1547a14642920d3811d27f38d6d8ec3e233695c8",
+      "lines": 1649,
+      "anchors": [
+        476
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/drc/drc_engine.cpp": {
+      "git_blob_id": "bacbb2ea358443a2cee3c42c280dcac4a96d328a",
+      "lines": 3576,
+      "anchors": [
+        929
+      ],
+      "anchors_valid": true
+    },
+    "pcbnew/pcbnew_jobs_handler.cpp": {
+      "git_blob_id": "49aad30854d65e52cfe7ea1b790a4336bffebe2f",
+      "lines": 5632,
+      "anchors": [
+        3009
+      ],
+      "anchors_valid": true
+    },
+    "qa/tests/pcbnew/drc/test_drc_courtyard_overlap.cpp": {
+      "git_blob_id": "944a0bf26b53005a7d7114874737bddf5ab86205",
+      "lines": 283,
+      "anchors": [
+        205
+      ],
+      "anchors_valid": true
+    },
+    "qa/tests/cli/test_pcb.py": {
+      "git_blob_id": "45843866f610c045dce90011f204b4e627a5efa9",
+      "lines": 404,
+      "anchors": [
+        53
+      ],
+      "anchors_valid": true
+    }
+  }
+}

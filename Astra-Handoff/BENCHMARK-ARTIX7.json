@@ -1,0 +1,55 @@
+{
+  "id": "fpga.artix7-ddr3-usbc-six-layer",
+  "project": "ALAM CAD",
+  "level": "advanced end-to-end acceptance",
+  "status": "planned_not_designed_or_tested",
+  "inputs": {
+    "board_layers": 6,
+    "fpga_family": "AMD/Xilinx Artix-7",
+    "memory": "DDR3",
+    "required_interfaces": [
+      "USB-C",
+      "JTAG programming",
+      "expansion connectors"
+    ],
+    "power": "Documented power-tree, rail sequencing and worst-case loads",
+    "unresolved": [
+      "Exact FPGA part and package, DDR3 organization and speed",
+      "USB-C role, speed and power budget; connector interfaces",
+      "Approved fabrication stackup, impedance requirements and assembly capabilities"
+    ]
+  },
+  "constraints": [
+    "Use native KiCad-derived operations and authoritative document state; no simulated mouse/keyboard for engineering.",
+    "Use manufacturer primary sources for exact part/pins/footprints and attach evidence per decision.",
+    "Show each proposal in the live schematic or PCB; validate revision, acceptance and undo through the real application.",
+    "Keep hard electrical and fabrication rules separate from preferences. Stop on missing evidence or failed checks."
+  ],
+  "stages": [
+    [
+      "Source evidence",
+      "Record exact manufacturer datasheet and reference design revisions, and document unresolved assumptions."
+    ],
+    [
+      "Schematic",
+      "Propose rail tree, JTAG, USB-C, memory and expansion circuits; annotate and verify package pin maps before accepting."
+    ],
+    [
+      "Stackup and routing",
+      "Choose approved six-layer process, configure constraints, place and route; preserve hard constraints and provide comparable revisioned results."
+    ],
+    [
+      "Validation",
+      "Run native ERC/DRC and separate SI/PI, thermal, timing and manufacturing checks with assumptions, gaps, and provenance."
+    ],
+    [
+      "Release review",
+      "Save/reopen, compare the schematic and PCB, and generate CAM, drill, assembly, BOM and placement files and a residual-risk report for human review; never order automatically."
+    ]
+  ],
+  "live_acceptance": [
+    "Codex and a human editor observe the same revisions and object identities.",
+    "User can approve, reject, cancel or undo a proposal and see the resulting native geometry immediately.",
+    "Save/reopen and independent export checks reproduce the reviewed design."
+  ]
+}

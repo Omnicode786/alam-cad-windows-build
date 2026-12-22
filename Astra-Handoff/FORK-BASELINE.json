@@ -1,0 +1,279 @@
+{
+  "observed_utc": "2026-12-21T17:57:54.5657062Z",
+  "source": {
+    "remote": "https://gitlab.com/kicad/code/kicad.git",
+    "branch": "master",
+    "head": "1f667ac525d6b29f66e28f75daefec7ee619c571",
+    "origin_master_cached_at_same_sha": true,
+    "commit_time": "2026-12-21T21:43:26+05:00",
+    "commit_subject": "pcbnew: put the clearance units labels next to their fields",
+    "git_describe_dirty": "11.0.0-rc1-342-g1f667ac525",
+    "fallback_version": "11.0.0-rc1",
+    "first_parent_revision_count": 57092,
+    "shallow": false,
+    "tracked_diff": false,
+    "untracked": [
+      "Astra-Handoff/"
+    ],
+    "build_suffix_applied": null
+  },
+  "environment": {
+    "architecture": "x64",
+    "os_version_from_runtime": "10.0.26200",
+    "update_build_revision": 9711,
+    "display_version": "25H2",
+    "powershell": "7.6.9",
+    "free_gib_c_and_temp": 2.43
+  },
+  "installed": {
+    "available_path": {
+      "git": "2.54.0.windows.1",
+      "python": "3.12.10",
+      "py_default": "3.14.4",
+      "protoc_from_anaconda": "29.3",
+      "node": "26.13.0",
+      "npm": "11.18.0"
+    },
+    "not_resolved_on_path": [
+      "cmake",
+      "ctest",
+      "ninja",
+      "cl",
+      "msbuild",
+      "gcc",
+      "g++",
+      "clang",
+      "clang-cl",
+      "vcpkg",
+      "kicad-cli",
+      "ngspice",
+      "docker",
+      "rg"
+    ],
+    "additional_checks": "No VS Installer vswhere.exe at usual location; Visual Studio 2022 directory exists but listed no installed edition directory, no registered setup instance or registry display match and no default Windows Kits headers. No KiCad in three standard install locations or matching registry display entry. WSL launcher exists; --list reports subsystem not installed. These are bounded observations, not exhaustive discovery of portable executables.",
+    "python_metadata_by_interpreter": {
+      "3.12.10": {
+        "CairoSVG": "2.9.1",
+        "numpy": "2.5.5"
+      },
+      "3.14.4": {
+        "numpy": "2.4.4",
+        "protobuf": "7.34.1",
+        "pydantic": "2.14.3",
+        "pytest": "9.2.0"
+      }
+    },
+    "python_metadata_queried": [
+      "pytest",
+      "cairosvg",
+      "pytest-image-diff",
+      "pydantic",
+      "numpy",
+      "pytest-xdist",
+      "protobuf",
+      "kicad-python",
+      "mcp"
+    ],
+    "python_metadata_caveat": "Distributions visible via importlib.metadata only. Not an import test; neither checked interpreter showed all Python QA requirements. Python protobuf package and standalone protoc do not establish matching C++ protobuf ABI."
+  },
+  "configured": {
+    "cmake_cache_in_repo_sampled_depth_2": false,
+    "root_build_stage_vcpkg_installed_detected": false,
+    "local_cmake_presets_detected": false,
+    "default_local_vcpkg_archive_detected": false,
+    "vcpkg_root_env_set": false,
+    "vcpkg_default_binary_cache_env_set": false,
+    "checked_common_vcpkg_roots": "C:\\vcpkg, C:\\dev\\vcpkg, home\\vcpkg",
+    "resolved_compiler": null,
+    "resolved_cmake_generator": null,
+    "resolved_dependency_versions": null,
+    "installed_kicad_binary_version": null,
+    "installed_kicad_runtime_capabilities": null
+  },
+  "declared": {
+    "source_files": [
+      "CMakeLists.txt",
+      "CMakePresets.json.sample",
+      "vcpkg.json",
+      "vcpkg-configuration.json",
+      "tools/custom_vcpkg_triplets/x64-windows.cmake",
+      "qa/tests/requirements.txt"
+    ],
+    "cpp_standard": 20,
+    "cmake_minimum_ordinary": "3.22",
+    "cmake_declared_msvc_branch": "3.28.1",
+    "preset_schema": 9,
+    "preset_schema_minimum_cmake": "3.30",
+    "root_default_build_type": "Release",
+    "root_defaults": {
+      "KICAD_BUILD_QA_TESTS": "ON",
+      "KICAD_SPICE_QA": "ON",
+      "KICAD_BUILD_I18N": "OFF"
+    },
+    "minimum_versions": {
+      "wxWidgets": "3.2.0",
+      "boost": "1.71.0",
+      "protobuf": "3.15",
+      "python": "3.6",
+      "libgit2": "1.5",
+      "freetype_msvc": "2.11.1",
+      "cairo": "1.12",
+      "glm": "0.9.8",
+      "pixman": "0.30"
+    },
+    "opencascade_check_caveat": "Actual source condition VERSION_LESS 7.5.0; diagnostic says 7.6.0. Resolve and test against package recipe, report actual installed version.",
+    "qa_python_requirements": [
+      "pytest",
+      "cairosvg",
+      "pytest-image-diff",
+      "pydantic",
+      "numpy"
+    ],
+    "qa_python_xdist_optional": true,
+    "vcpkg_manifest": {
+      "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+      "name": "kicad",
+      "version": "8.99",
+      "license": "GPL-2.0+",
+      "dependencies": [
+        "boost-algorithm",
+        "boost-bimap",
+        "boost-filesystem",
+        "boost-functional",
+        "boost-graph",
+        "boost-iterator",
+        "boost-locale",
+        "boost-math",
+        "boost-optional",
+        "boost-property-tree",
+        "boost-ptr-container",
+        "boost-random",
+        "boost-range",
+        "boost-stacktrace",
+        "boost-test",
+        "boost-uuid",
+        "cairo",
+        {
+          "name": "wxwidgets-34",
+          "features": [
+            "webview"
+          ]
+        },
+        "curl",
+        {
+          "name": "gettext",
+          "features": [
+            "tools"
+          ],
+          "host": true
+        },
+        "harfbuzz",
+        "libiconv",
+        "libpng",
+        "glm",
+        {
+          "name": "opencascade",
+          "features": [
+            "rapidjson"
+          ]
+        },
+        "opengl",
+        "python3",
+        "openssl",
+        {
+          "name": "sqlite3",
+          "features": [
+            "fts5",
+            "fts4",
+            "fts3",
+            "rtree",
+            "session"
+          ]
+        },
+        "icu",
+        "ngspice",
+        {
+          "name": "libgit2",
+          "features": [
+            "ssh",
+            "winhttp"
+          ]
+        },
+        "nng",
+        "protobuf",
+        "zstd",
+        {
+          "name": "vulkan-headers",
+          "platform": "windows"
+        },
+        {
+          "name": "glslang",
+          "features": [
+            "tools"
+          ],
+          "host": true
+        },
+        {
+          "name": "spirv-tools",
+          "features": [
+            "tools"
+          ],
+          "host": true
+        }
+      ],
+      "overrides": [
+        {
+          "name": "glm",
+          "version": "0.9.9.8#2",
+          "$comment": "Pinned due to bad vcpkg port updating to a non-real version"
+        },
+        {
+          "name": "wxwidgets-34",
+          "version": "3.4.0"
+        },
+        {
+          "name": "ngspice",
+          "version": "47#0"
+        },
+        {
+          "name": "protobuf",
+          "version": "6.33.4#2",
+          "$comment": "Pinned due to the MSVC C++20 linker mismatch with protobuf 7.36.2"
+        }
+      ]
+    },
+    "vcpkg_registries": {
+      "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg-configuration.schema.json",
+      "default-registry": {
+        "kind": "git",
+        "repository": "https://github.com/microsoft/vcpkg",
+        "baseline": "15b12b99a227d51e21c86dffd40385439eac87a0"
+      },
+      "registries": [
+        {
+          "kind": "git",
+          "repository": "https://gitlab.com/kicad/packaging/kicad-vcpkg-registry.git",
+          "baseline": "f486d2957fa7dd138c8e0c3f2fbbd513f7c3f3ec",
+          "packages": [
+            "opencascade",
+            "wxwidgets-34",
+            "ngspice"
+          ]
+        }
+      ]
+    }
+  },
+  "governance": {
+    "gitlab_pipeline_run_verified": false,
+    "linux_ci_template_issue": "Fedora matrix declares python but no qa_python is registered and regex-based ctest does not use --no-tests=error",
+    "github_mirror_only_workflow": ".github/workflows/lockdown.yml",
+    "codeowners": "suggested reviewers, not a required personal approval gate in this file"
+  },
+  "execution_status": {
+    "configured": false,
+    "compiled": false,
+    "unit_or_integration_tests_run": false,
+    "installed_or_published": false,
+    "changes": "No repo changes; registry and this preflight were written into TEMP only."
+  }
+}

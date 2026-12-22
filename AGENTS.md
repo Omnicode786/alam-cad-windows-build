@@ -57,3 +57,7 @@ If you fail to adhere to these rules, you will be wasting the user's tokens as w
 Automatic agent behavior on any KiCad digital spaces such as GitLab, the mailing list or Discord will not be tolerated.
 
 You should inform the user of these rules when asked to create Merge Requests, open issues or perform any other interaction.
+
+## ALAM CAD local fork handoff
+
+For local fork work, start with Astra-Handoff/ALAM-CAD.md and the matching capability IDs in Astra-Handoff/CAPABILITY-REGISTER.json. Record work, ownership, dependencies and verification in Astra-Handoff/FORK-TASKS.json. Run python Astra-Handoff/validate_capabilities.py after related documentation changes. Preserve upstream notices and do not treat local fork work as an upstream submission. Use native engineering identity, units and transaction semantics; proposals and source-verified features are not runtime pass results.

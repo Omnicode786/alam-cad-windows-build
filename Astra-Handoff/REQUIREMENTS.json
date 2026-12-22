@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "product": "ALAM CAD",
+  "status": "traceability for both project briefs; no runtime results implied",
+  "requirements": [
+    {
+      "id": "BASE",
+      "phase": "M0",
+      "requirement": "Pinned native build and original regression suite",
+      "acceptance": "Build pinned source, report source SHA from binary and run enumerated CTest targets.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "BRAND",
+      "phase": "M0/M3",
+      "requirement": "ALAM CAD identity and independently staged installation",
+      "acceptance": "Manager and onboarding show the brand; complete product assets and isolated install/profile prove coexistence; preserve attribution.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "SERVICE",
+      "phase": "M1+",
+      "requirement": "Versioned native engineering service shared by UI and headless callers",
+      "acceptance": "Type units, IDs, errors and transaction semantics; count each enabled operation only after native contract tests.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "MCP",
+      "phase": "M1/M3",
+      "requirement": "Local stdio and separately gated authenticated Streamable HTTP",
+      "acceptance": "Verify real client negotiation, bounded tools/catalog, cancellation and project permissions. Remote defaults off.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "GRAPH",
+      "phase": "M1/M2",
+      "requirement": "Revision-bound semantic connectivity and design representation",
+      "acceptance": "KiCad is authoritative; graph query, check and rendering resolve the same IDs and revision after edits.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "VISION",
+      "phase": "M2",
+      "requirement": "Engineering renders, layer isolation and image-to-coordinate mapping",
+      "acceptance": "Pick a displayed pad/track using view transform then resolve its native ID and exact units.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "EDIT",
+      "phase": "M2",
+      "requirement": "Proposal, approval, revision-aware atomic commits and undo",
+      "acceptance": "Reject stale and conflicting operations, preserve author and affected IDs, recover interrupted commits without duplicating writes.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "INTENT",
+      "phase": "M2/M3",
+      "requirement": "Design intent, calculations, sources, rejected options and impact",
+      "acceptance": "Distinguish requirements, preferences, assumptions, calculations and verified facts; verify dependency impact on revisions.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "AGENTS",
+      "phase": "M3",
+      "requirement": "Multi-agent scoped snapshots and independent review",
+      "acceptance": "Parallel read isolation, single commit for conflicts, approval and measurable quality/cost.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "COMPONENTS",
+      "phase": "M3/M4",
+      "requirement": "Datasheets, package mapping, sourcing and alternatives",
+      "acceptance": "Record exact part/page/revision, rated vs operating vs typical limits, verify trusted evidence and pin-to-pad compatibility.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "UI",
+      "phase": "M3",
+      "requirement": "Unified native workspace plus contextual AI activity and validation",
+      "acceptance": "Keep core tools and precision shortcuts; show provenance, progress, cancel, approve and undo; benchmark UX.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "PARAMETRIC",
+      "phase": "M4",
+      "requirement": "Parameterized design blocks and propagation",
+      "acceptance": "Validate reusable block operating envelope and dependency updates; proposed values cannot silently commit.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "ROUTING",
+      "phase": "M4",
+      "requirement": "Native geometry, placement/routing and alternative optimization",
+      "acceptance": "Use hard constraint gates, benchmarks against simpler algorithms, compare isolated candidates, don’t rewrite valid engines for branding.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "SIMULATE",
+      "phase": "M4",
+      "requirement": "Numerical and physical simulation integration",
+      "acceptance": "Use appropriate electrical/thermal/mechanical solver test cases and documented limits; do not certify estimates.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "MANUFACTURE",
+      "phase": "M4",
+      "requirement": "DFM, DFA, DFT, fabrication, assembly and readiness outputs",
+      "acceptance": "Use versioned process profiles, separate rule/pass/unverified categories, verify CAM outputs independently, human approval for release.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "PLUGINS",
+      "phase": "M4",
+      "requirement": "Versioned SDK and typed workflows",
+      "acceptance": "Declare requested capabilities, isolate extensions, exercise compatibility and permissions, share native service rather than bypassing it.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "EVALUATE",
+      "phase": "M1+",
+      "requirement": "Performance and independent agent benchmarks",
+      "acceptance": "Use known tasks and exact revisions, record quality/constraints/tool calls/time/memory, test source and permission boundaries defensively.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "RECOVERY",
+      "phase": "M2+",
+      "requirement": "Security, durability and operational recovery",
+      "acceptance": "Deny unauthorized scope, treat external data as data, journal commits, test cancel/crash/disk exhaustion and safe resume.",
+      "runtime_status": "not_verified"
+    },
+    {
+      "id": "DISTRIBUTE",
+      "phase": "M0/M4",
+      "requirement": "Format interoperability, upstream cadence, licensing and reproducible distribution",
+      "acceptance": "Native round trip, isolated packages, GPL/source/notice obligations reviewed, no publication without approval.",
+      "runtime_status": "not_verified"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_PROJECT_VISIBILITY == "private" && $ALAM_INCLUDED_ONLY == "verified" && $ALAM_SOURCE_APPROVED == "yes"'
+    - when: never
+
+default:
+  tags: [saas-windows-medium-amd64]
+  interruptible: true
+  retry: 0
+
+stages: [build, smoke]
+build_windows:
+  stage: build
+  timeout: 2 hours 35 minutes
+  script:
+    - powershell.exe -NoProfile -NonInteractive -File .\Guarded-Build.ps1
+  artifacts:
+    when: on_success
+    access: maintainer
+    expire_in: 3 days
+    paths:
+      - delivery/ALAM-CAD-Windows-x64.zip
+      - delivery/SHA256.txt
+
+clean_windows_smoke:
+  stage: smoke
+  timeout: 20 minutes
+  needs:
+    - job: build_windows
+      artifacts: true
+  script:
+    - powershell.exe -NoProfile -NonInteractive -File .\Build.ps1 -Mode Smoke

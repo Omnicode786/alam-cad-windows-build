@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "integration": "One owner per edit area; independent QA records evidence; no upstream publication.",
+  "tasks": [
+    {
+      "id": "baseline.source",
+      "owner": "source and build",
+      "depends_on": [],
+      "status": "mapped",
+      "edit_scope": "Astra-Handoff",
+      "acceptance": "Source identity, dependencies and native API declarations recorded."
+    },
+    {
+      "id": "baseline.native-build",
+      "owner": "build and QA",
+      "depends_on": [
+        "baseline.source"
+      ],
+      "status": "blocked",
+      "edit_scope": "toolchain",
+      "acceptance": "Pinned native executable and baseline suites pass."
+    },
+    {
+      "id": "brand.gui-identity",
+      "owner": "native UI",
+      "depends_on": [
+        "baseline.source"
+      ],
+      "status": "three_translation_units_compiled_linux_gui_unverified",
+      "edit_scope": "manager and first-run UI",
+      "acceptance": "Branding visible in a compiled local launch; original project/install identities unchanged."
+    },
+    {
+      "id": "diagnostics.readonly-adapter",
+      "owner": "IO and interfaces",
+      "depends_on": [
+        "baseline.source"
+      ],
+      "status": "stock_native_erc_drc_parity_pass_fork_native_unverified",
+      "edit_scope": "alam-cad/diagnostics",
+      "acceptance": "Typed allowlisted diagnostic requests; no mutations; honest error handling."
+    },
+    {
+      "id": "mcp.diagnostics-slice",
+      "owner": "integration",
+      "depends_on": [
+        "baseline.native-build",
+        "diagnostics.readonly-adapter"
+      ],
+      "status": "sdk_stock_native_pass_codex_metadata_pass_codex_native_unverified",
+      "edit_scope": "native service to MCP",
+      "acceptance": "Actual Codex client runs real ERC and DRC on one saved revision."
+    },
+    {
+      "id": "collaboration.preview-apply",
+      "owner": "transactions and QA",
+      "depends_on": [
+        "mcp.diagnostics-slice"
+      ],
+      "status": "contract_verified_runtime_not_implemented",
+      "edit_scope": "native commit boundary",
+      "acceptance": "Stale revision refused, approved edit applies once, undo restores state."
+    },
+    {
+      "id": "perception.mapped-view",
+      "owner": "rendering",
+      "depends_on": [
+        "mcp.diagnostics-slice"
+      ],
+      "status": "planned",
+      "edit_scope": "native rendering",
+      "acceptance": "Visual picks map to actual objects at the same revision."
+    },
+    {
+      "id": "release.compatibility",
+      "owner": "independent QA",
+      "depends_on": [
+        "collaboration.preview-apply",
+        "perception.mapped-view"
+      ],
+      "status": "planned",
+      "edit_scope": "verification only",
+      "acceptance": "Semantic round trips, recovery and reproducible packaging."
+    },
+    {
+      "id": "semantic.net-snapshot",
+      "owner": "native state and QA",
+      "depends_on": [
+        "baseline.source"
+      ],
+      "status": "protobuf_fixture_pass_native_host_unverified",
+      "edit_scope": "alam-cad/semantic_snapshot",
+      "acceptance": "Capture native net data from a verified saved revision and expose only after exercising the immutable KiCad host, exact project/sheet/UUID identity, and bounded MCP transport."
+    },
+    {
+      "id": "evidence.requirements",
+      "owner": "engineering evidence",
+      "depends_on": [
+        "baseline.source"
+      ],
+      "status": "planned",
+      "edit_scope": "decision records",
+      "acceptance": "Record primary manufacturer document revisions, package pin maps and approved constraints; leave unknowns unbound.",
+      "capability_ids": [
+        "io.library-resolution",
+        "analysis.transmission-line"
+      ]
+    },
+    {
+      "id": "edit.single-item-proof",
+      "owner": "edit adapter and native QA",
+      "depends_on": [
+        "collaboration.preview-apply"
+      ],
+      "status": "candidate_in_development_not_exposed",
+      "edit_scope": "single F.SilkS PCB_TEXT displacement only",
+      "acceptance": "Preview identifies exact document, item and revision; rejected/stale/replayed edits cannot change it. Prove one visible native apply and one-step undo; do not advertise as general auto-layout.",
+      "capability_ids": [
+        "edit.ipc_transactions",
+        "edit.pcb_transactions"
+      ]
+    },
+    {
+      "id": "workflow.schematic-to-board",
+      "owner": "editor integration",
+      "depends_on": [
+        "semantic.net-snapshot",
+        "edit.single-item-proof",
+        "evidence.requirements"
+      ],
+      "status": "planned",
+      "edit_scope": "approved schematic authoring and native forward annotation",
+      "acceptance": "Place and wire known components, resolve exact pin-to-pad mapping, preview both sides, preserve locks, apply once, reopen and verify parity on a non-FPGA fixture.",
+      "capability_ids": [
+        "edit.schematic_place_symbol",
+        "inspect.schematic-hierarchy-net-membership",
+        "sync.forward-annotation",
+        "io.library-resolution"
+      ]
+    },
+    {
+      "id": "workflow.layout-and-constraints",
+      "owner": "PCB editing and constraints",
+      "depends_on": [
+        "workflow.schematic-to-board"
+      ],
+      "status": "planned",
+      "edit_scope": "approved stackup, geometry and constraint edits",
+      "acceptance": "Round-trip actual laminate, layer settings, rules and connectivity; explicitly stop on unsupported native operations. Recover original board and sidecar after failed transactions.",
+      "capability_ids": [
+        "stackup.physical-laminate",
+        "stackup.enabled-layer-set",
+        "rules.project-netclasses",
+        "rules.board-and-custom",
+        "inspect.board-connected-items",
+        "engine.route_diff_pair",
+        "engine.length_tuning"
+      ]
+    },
+    {
+      "id": "workflow.review-package",
+      "owner": "release QA",
+      "depends_on": [
+        "workflow.layout-and-constraints",
+        "release.compatibility"
+      ],
+      "status": "planned",
+      "edit_scope": "review-only outputs",
+      "acceptance": "Exercise installed Windows fork via real Codex session, compare GUI/native object IDs, rerun native checks, verify offline saved/reopened export package; no fabrication order.",
+      "capability_ids": [
+        "engine.drc_run",
+        "engine.erc_run",
+        "manufacturing.fabrication-assembly-outputs"
+      ]
+    },
+    {
+      "id": "benchmark.artix-seven",
+      "owner": "electrical and independent QA",
+      "depends_on": [
+        "workflow.review-package",
+        "evidence.requirements"
+      ],
+      "status": "planned_not_started",
+      "edit_scope": "future six-layer benchmark only",
+      "acceptance": "Follow BENCHMARK-ARTIX7.json using specified parts, fabricator-approved stack and external timing/SI/PI evidence; report unresolved risks. ERC/DRC alone cannot pass this gate.",
+      "capability_ids": [
+        "analysis.transmission-line",
+        "sync.forward-annotation",
+        "stackup.physical-laminate",
+        "engine.rules_resolve",
+        "io.fab-artwork-drill"
+      ]
+    },
+    {
+      "id": "memory.intent-view",
+      "owner": "intent journal and MCP transport",
+      "depends_on": [
+        "baseline.source"
+      ],
+      "status": "opt_in_readonly_sdk_stdio_fixture_pass_no_editor_binding",
+      "edit_scope": "alam-cad/project_memory; alam-cad/mcp_stdio",
+      "acceptance": "The journal is disabled by default. With an operator-selected immutable revision and a reviewed closed set of records, a real SDK stdio client reads only enrolled data; no current head fallback, filenames, journal write tool, or CAD writes. Actual first-party Codex and native design-binding verification are separate."
+    }
+  ]
+}

@@ -389,6 +389,12 @@ add_executable( qa_pcbnew
     ${QA_PCBNEW_RESOURCES}
 )
 
+# Private fork: opt-in QA only. Do not add any command to the PCB editor or live IPC.
+option( ALAM_CAD_ENABLE_EDIT_REHEARSAL_QA "Test an isolated ALAM CAD silkscreen move" OFF )
+if( ALAM_CAD_ENABLE_EDIT_REHEARSAL_QA )
+    include( "${CMAKE_SOURCE_DIR}/alam-cad/editing/attach_to_qa.cmake" )
+endif()
+
 # Pcbnew tests, so pretend to be pcbnew (for units, etc)
 target_compile_definitions( qa_pcbnew
     PRIVATE PCBNEW

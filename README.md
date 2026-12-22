@@ -1,3 +1,5 @@
+> **ALAM CAD source fork:** [Clone/build/launch on Ubuntu](README-UBUNTU.md) | [Architecture, capability map and agent handoff](Astra-Handoff/README.md). The upstream KiCad documentation and notices are preserved below.
+
 # KiCad README
 
 For specific documentation about [building KiCad](https://dev-docs.kicad.org/en/build/), policies

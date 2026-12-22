@@ -31,6 +31,7 @@
 #include "widgets/bitmap_button.h"
 
 #include <advanced_config.h>
+#include <alam_cad_branding.h>
 #include <background_jobs_monitor.h>
 #include <bitmaps.h>
 #include <build_version.h>
@@ -117,6 +118,17 @@
 #define ID_INIT_WATCHED_PATHS 52913
 
 #define SEP()   wxFileName::GetPathSeparator()
+
+
+static wxString managerDisplayTitle()
+{
+    wxString title = ALAM_CAD::DisplayName();
+
+    if( !ADVANCED_CFG::GetCfg().m_HideVersionFromTitle )
+        title += wxS( " " ) + GetMajorMinorVersion();
+
+    return title;
+}
 
 
 // Menubar and toolbar event table
@@ -370,10 +382,7 @@ KICAD_MANAGER_FRAME::KICAD_MANAGER_FRAME( wxWindow* parent, const wxString& titl
         Center();
     }
 
-    if( ADVANCED_CFG::GetCfg().m_HideVersionFromTitle )
-        SetTitle( wxT( "KiCad" ) );
-    else
-        SetTitle( wxString( "KiCad " ) + GetMajorMinorVersion() );
+    SetTitle( managerDisplayTitle() );
 
     // Do not let the messages window have initial focus
     m_projectTreePane->SetFocus();
@@ -1522,10 +1531,7 @@ void KICAD_MANAGER_FRAME::ProjectChanged()
         title = _( "[no project loaded]" );
     }
 
-    if( ADVANCED_CFG::GetCfg().m_HideVersionFromTitle )
-        title += wxT( " \u2014 " ) + wxString( wxS( "KiCad" ) );
-    else
-        title += wxT( " \u2014 " ) + wxString( wxS( "KiCad " ) ) + GetMajorMinorVersion();
+    title += wxS( " \u2014 " ) + managerDisplayTitle();
 
     SetTitle( title );
 

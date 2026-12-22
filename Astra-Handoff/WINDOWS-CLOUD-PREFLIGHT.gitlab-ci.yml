@@ -1,0 +1,43 @@
+# Manual probe only. For an approved PRIVATE, empty GitLab build project.
+# Copy just this file as .gitlab-ci.yml; do not upload the ALAM CAD fork for the probe.
+# Do not start unless the namespace shows sufficient included quota and no paid usage.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "web" && $CI_PROJECT_VISIBILITY == "private"'
+    - when: never
+
+windows_preflight:
+  stage: test
+  tags: [saas-windows-medium-amd64]
+  timeout: 10 minutes
+  retry: 0
+  variables:
+    GIT_STRATEGY: empty
+  script:
+    - |
+      $ErrorActionPreference = 'Stop'
+      $drive = (Get-Item -LiteralPath $PWD.Path).PSDrive
+      $free = [math]::Round($drive.Free / 1GB, 2)
+      Write-Output "Available workspace: $free GiB"
+      $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+      if (!(Test-Path -LiteralPath $vswhere)) { throw 'Visual Studio locator missing.' }
+      $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+      if (!$vs) { throw 'MSVC x64 component missing.' }
+      $vcsetup = Join-Path $vs 'Common7\Tools\VsDevCmd.bat'
+      if (!(Test-Path -LiteralPath $vcsetup)) { throw 'Developer environment missing.' }
+      $sdkRoot = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows Kits\Installed Roots').KitsRoot10
+      if (!(Get-ChildItem (Join-Path $sdkRoot 'Lib\*\um\x64\kernel32.lib') -ErrorAction SilentlyContinue)) { throw 'Windows x64 SDK missing.' }
+      $cmake = Get-Command cmake -ErrorAction SilentlyContinue
+      $ninja = Get-Command ninja -ErrorAction SilentlyContinue
+      if (!$cmake) { $cmake = Get-Item -LiteralPath (Join-Path $vs 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe') }
+      if (!$ninja) { $ninja = Get-Item -LiteralPath (Join-Path $vs 'Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja\ninja.exe') }
+      $cmPath = if ($cmake.Path) { $cmake.Path } else { $cmake.FullName }
+      $njPath = if ($ninja.Path) { $ninja.Path } else { $ninja.FullName }
+      $v = & $cmPath --version
+      if ($LASTEXITCODE -ne 0 -or $v[0] -notmatch 'cmake version (\d+\.\d+\.\d+)') { throw 'Cannot identify CMake.' }
+      if ([version]$Matches[1] -lt [version]'3.30.0') { throw 'Not ready for the source preset: CMake below 3.30.' }
+      Write-Output $v[0]
+      & $njPath --version
+      if ($LASTEXITCODE -ne 0) { throw 'Cannot start Ninja.' }
+      if ($free -lt 20) { throw 'Too little free space even for the bounded restore experiment; stop.' }; if ($free -lt 60) { Write-Output 'Capacity probe only: measure upstream-only cached restore before sending any ALAM CAD sources.' }
+      Write-Output 'Space and basic tool checks passed. No source, build, upload, or packaging test was performed.'
