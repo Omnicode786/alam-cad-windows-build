@@ -97,6 +97,13 @@ jobs:
             Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $out
             if((Get-FileHash -LiteralPath $out).Hash -ne $inputs[$f]){throw "Invalid upstream $f"}
           }
+          # The official Windows package recorded the CRLF checkout of this two-line triplet.
+          # Verify BOTH byte forms, then let vcpkg compute/check every actual ABI itself.
+          $tfile=Join-Path $ports 'tools/custom_vcpkg_triplets/x64-windows.cmake'
+          if((Get-FileHash -LiteralPath $tfile).Hash -ne 'f1197cdd4ae8651fee6f99c6dee808d6afd535d125bd234818441c320fc1edc2'){throw 'Unrecognized upstream triplet'}
+          $windowsText=[IO.File]::ReadAllText($tfile).Replace("`r`n","`n").Replace("`n","`r`n")
+          [IO.File]::WriteAllText($tfile,$windowsText,[Text.UTF8Encoding]::new($false))
+          if((Get-FileHash -LiteralPath $tfile).Hash -ne 'ea8165831374f113461b291848a8ac0301d89f80cb0b7c5f54789e89b476b6c6'){throw 'Triplet does not match official Windows checkout'}
           function Run([string]$p,[string[]]$a){& $p @a;if($LASTEXITCODE){throw "$p exited $LASTEXITCODE"}}
           Run git @('init','--quiet',$v)
           Run git @('-C',$v,'fetch','--quiet','--depth=1','--no-tags','https://github.com/microsoft/vcpkg.git',$rev)
@@ -124,7 +131,7 @@ jobs:
              if($free -lt 7GB -or (Free-System) -lt 4GB -or $sw.Elapsed.TotalMinutes -gt 20){throw 'Aborting bounded probe before disk or time budget is exhausted'}
            }
            $p.Refresh()
-           if($p.ExitCode -ne 0){Get-Content -LiteralPath "$root/restore.err" -Tail 12;Get-Content -LiteralPath "$root/restore.log" -Tail 12;throw 'No exact binary restore; do not run the build or assume public index means matching cache'}
+           if($p.ExitCode -ne 0){Get-Content -LiteralPath "$root/restore.err" -Tail 40;Get-Content -LiteralPath "$root/restore.log"|Select-String -Pattern 'CACHE_MISSING|not found|Failed to|Restored|error:|warning:|package ABI'|Select-Object -Last 70|ForEach-Object Line;throw 'No exact binary restore; inspect the specific cache miss before a full build'}
           } finally {if(!$p.HasExited){ & "$env:SystemRoot\System32\taskkill.exe" /F /PID $p.Id /T | Out-Null};$p.Dispose()}
           $final=(Get-Item -LiteralPath $repo).PSDrive.Free
           $min=[math]::Min($min,$final)
@@ -137,4 +144,3 @@ jobs:
           ("Exact cached restore passed: " + ($r|ConvertTo-Json -Compress)) | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
           $estimate=([int64]$r.peak_observed_growth_bytes*1.25)+31GB
           ("For planning only: " + [math]::Ceiling($estimate/1GB) + " GiB free on this volume for a subsequent restore plus full build; not certification, no ALAM code or artifact present.") | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Encoding utf8
-
