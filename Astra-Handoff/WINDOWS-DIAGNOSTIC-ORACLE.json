@@ -1,0 +1,191 @@
+{
+  "reports": [
+    {
+      "project": "arc",
+      "check": "drc",
+      "version": "11.0.0",
+      "revision": "efcadeff69d1c8ccb6f72bb7044b69f13d79769672ab6317706bcb07960dbdc3",
+      "native_exit": 5,
+      "outcome": "violations",
+      "total": 1,
+      "projected": 1,
+      "rules": [
+        "copper_edge_clearance"
+      ],
+      "categories": {
+        "drc": 1
+      }
+    },
+    {
+      "project": "skew",
+      "check": "drc",
+      "version": "11.0.0",
+      "revision": "58ed7b8a1481c7011fa5fc42b71cb69c9ef9c5bd94aeba110cd76253c883b657",
+      "native_exit": 5,
+      "outcome": "violations",
+      "total": 6,
+      "projected": 6,
+      "rules": [
+        "lib_footprint_issues"
+      ],
+      "categories": {
+        "drc": 6
+      }
+    },
+    {
+      "project": "creepage",
+      "check": "drc",
+      "version": "11.0.0",
+      "revision": "bdd693f6fd3c7a63151ef6caedf5bbfd1d898e543e6ba16c7fbd0fda851a45bb",
+      "native_exit": 5,
+      "outcome": "violations",
+      "total": 4,
+      "projected": 4,
+      "rules": [
+        "creepage",
+        "lib_footprint_issues"
+      ],
+      "categories": {
+        "drc": 4
+      }
+    },
+    {
+      "project": "creepage",
+      "check": "erc",
+      "version": "11.0.0",
+      "revision": "bdd693f6fd3c7a63151ef6caedf5bbfd1d898e543e6ba16c7fbd0fda851a45bb",
+      "native_exit": 5,
+      "outcome": "violations",
+      "total": 8,
+      "projected": 8,
+      "rules": [
+        "footprint_link_issues",
+        "lib_symbol_issues",
+        "power_pin_not_driven"
+      ],
+      "categories": {
+        "erc": 8
+      }
+    },
+    {
+      "project": "creepage",
+      "check": "parity",
+      "version": "11.0.0",
+      "revision": "bdd693f6fd3c7a63151ef6caedf5bbfd1d898e543e6ba16c7fbd0fda851a45bb",
+      "native_exit": 5,
+      "outcome": "violations",
+      "total": 4,
+      "projected": 4,
+      "rules": [
+        "creepage",
+        "lib_footprint_issues"
+      ],
+      "categories": {
+        "drc": 4
+      }
+    },
+    {
+      "project": "chain",
+      "check": "drc",
+      "version": "11.0.0",
+      "revision": "352028c3cc17131af6712a7901ed22d8d3fe290cce9f94b2046360cceda5ec92",
+      "native_exit": 5,
+      "outcome": "violations",
+      "total": 10,
+      "projected": 10,
+      "rules": [
+        "invalid_outline",
+        "lib_footprint_issues",
+        "net_chain_tuning_profiles"
+      ],
+      "categories": {
+        "drc": 10
+      }
+    },
+    {
+      "project": "chain",
+      "check": "erc",
+      "version": "11.0.0",
+      "revision": "352028c3cc17131af6712a7901ed22d8d3fe290cce9f94b2046360cceda5ec92",
+      "native_exit": 5,
+      "outcome": "violations",
+      "total": 66,
+      "projected": 66,
+      "rules": [
+        "footprint_link_issues",
+        "lib_symbol_issues",
+        "pin_not_connected",
+        "pin_not_driven",
+        "pin_to_pin",
+        "power_pin_not_driven"
+      ],
+      "categories": {
+        "erc": 66
+      }
+    },
+    {
+      "project": "chain",
+      "check": "parity",
+      "version": "11.0.0",
+      "revision": "352028c3cc17131af6712a7901ed22d8d3fe290cce9f94b2046360cceda5ec92",
+      "native_exit": 5,
+      "outcome": "violations",
+      "total": 10,
+      "projected": 10,
+      "rules": [
+        "invalid_outline",
+        "lib_footprint_issues",
+        "net_chain_tuning_profiles"
+      ],
+      "categories": {
+        "drc": 10
+      }
+    },
+    {
+      "project": "outline",
+      "check": "drc",
+      "version": "11.0.0",
+      "revision": "9c613e9f98bae4e1f5571f9a0de2ab1c5312e9bf6be8e5bb42d06a43f27f4006",
+      "native_exit": 5,
+      "outcome": "violations",
+      "total": 5,
+      "projected": 5,
+      "rules": [
+        "creepage",
+        "invalid_outline",
+        "lib_footprint_issues"
+      ],
+      "categories": {
+        "drc": 5
+      }
+    },
+    {
+      "project": "clean",
+      "check": "drc",
+      "version": "11.0.0",
+      "revision": "0e8b11658d8f43122a71e9fea111ae19fda20a75e2c9044e1d0b9a44421b6206",
+      "native_exit": 0,
+      "outcome": "clean",
+      "total": 0,
+      "projected": 0,
+      "rules": [],
+      "categories": {}
+    }
+  ],
+  "all_rules": [
+    "copper_edge_clearance",
+    "creepage",
+    "footprint_link_issues",
+    "invalid_outline",
+    "lib_footprint_issues",
+    "lib_symbol_issues",
+    "net_chain_tuning_profiles",
+    "pin_not_connected",
+    "pin_not_driven",
+    "pin_to_pin",
+    "power_pin_not_driven"
+  ],
+  "exact_first100_or_full": true,
+  "missing_inputs_denied": 2,
+  "fixture_bytes_unchanged": true
+}
