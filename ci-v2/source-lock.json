@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "repo": "https://github.com/Omnicode786/alam-cad-windows-build.git",
+  "branch": "alam-cad-v2",
+  "upstream": "1f667ac525d6b29f66e28f75daefec7ee619c571",
+  "commit": "f770ab6959573207ab49656871d9b9a46872c4ff",
+  "tree": "ad109108a6b1c9938928ce62b94d457be5ca24ee",
+  "source_files": 21907
+}

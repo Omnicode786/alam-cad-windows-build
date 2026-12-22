@@ -1,0 +1,78 @@
+# Public, owner-triggered standard runner only. This builds a specific source commit pinned on main.
+name: ALAM CAD V2 Windows x64
+'on':
+  workflow_dispatch:
+    inputs:
+      reviewed:
+        description: Build the pinned public V2 source using standard hosted runners; upload the unsigned candidate for 1 day
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: alam-windows-release-v2
+  cancel-in-progress: false
+env:
+  ALAM_INCLUDED_ONLY: 'true'
+  ALAM_DEPENDENCIES: cache-only
+jobs:
+  build:
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' && github.repository == 'Omnicode786/alam-cad-windows-build' &&
+          github.repository_owner == 'Omnicode786' && !github.event.repository.private &&
+          github.ref == 'refs/heads/main' && github.event.repository.default_branch == 'main' &&
+          github.actor == 'Omnicode786' && github.triggering_actor == 'Omnicode786' && inputs.reviewed }}
+    runs-on: windows-2022
+    timeout-minutes: 350
+    outputs:
+      artifact: ${{ steps.hold.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: ci-v2
+      - name: Verify pinned source, restore pinned dependencies, compile, stage and hash portable package
+        shell: pwsh
+        run: ./ci-v2/Guard.ps1 -Mode Build
+      - name: Save the exact unsigned diagnostic candidate, not a release
+        id: hold
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ALAM-CAD-v2-win-x64-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            delivery/ALAM-CAD-Windows-x64.zip
+            delivery/SHA256.txt
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Build and run forked native QA on the same source and toolchain
+        shell: pwsh
+        run: ./ci-v2/Guard.ps1 -Mode EditQA
+  clean-smoke:
+    needs: build
+    if: >-
+      ${{ always() && !cancelled() && needs.build.outputs.artifact != '' &&
+          github.event_name == 'workflow_dispatch' && github.repository == 'Omnicode786/alam-cad-windows-build' &&
+          !github.event.repository.private && github.ref == 'refs/heads/main' &&
+          github.actor == 'Omnicode786' && github.triggering_actor == 'Omnicode786' && inputs.reviewed }}
+    permissions:
+      actions: read
+      contents: read
+    runs-on: windows-2022
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: ci-v2
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          path: delivery
+          merge-multiple: true
+      - name: Independent extracted Windows product, native checks and real GUI frames
+        shell: pwsh
+        run: ./ci-v2/Native.ps1 -Mode Smoke
