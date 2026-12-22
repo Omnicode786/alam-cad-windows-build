@@ -1,0 +1,77 @@
+# Restricted, private, manual only. No signing keys, cache uploads or releases.
+name: ALAM CAD Windows release candidate
+'on':
+  workflow_dispatch:
+    inputs:
+      free_only:
+        type: boolean
+        description: Confirm owner-only private repo, no paid overage and at least $4 included compute plus 1850 MiB available artifact space
+        required: true
+        default: false
+      dependencies:
+        type: choice
+        description: Binary cache only unless source-build fallback has been explicitly approved after the public probe
+        options: [cache-only, build-missing]
+        default: cache-only
+        required: true
+      native_edit_qa:
+        type: boolean
+        description: Also try the detached native editing integration suite (65-minute additional guard)
+        required: true
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: alam-native-windows
+  cancel-in-progress: false
+env:
+  ALAM_INCLUDED_ONLY: ${{ inputs.free_only && 'true' || 'false' }}
+  ALAM_DEPENDENCIES: ${{ inputs.dependencies }}
+jobs:
+  build:
+    if: ${{ github.repository == 'Omnicode786/alam-cad-windows-build' && github.event.repository.private && github.ref_name == github.event.repository.default_branch && inputs.free_only }}
+    runs-on: windows-2022
+    timeout-minutes: 350
+    steps:
+      - name: Read private release recipe (no persistent credential)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Compile and package the reviewed fork checkpoint
+        shell: pwsh
+        run: ./ci/Guard.ps1 -Mode Build
+      - name: Hold candidate privately for independent clean-Windows verification
+        id: hold
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ALAM-CAD-Windows-x64-candidate
+          path: |
+            delivery/ALAM-CAD-Windows-x64.zip
+            delivery/SHA256.txt
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+      - name: Native edit rehearsal with forked qa_pcbnew
+        if: ${{ inputs.native_edit_qa }}
+        shell: pwsh
+        run: ./ci/Guard.ps1 -Mode EditQA
+    outputs:
+      uploaded: ${{ steps.hold.outputs.artifact-id }}
+  clean-smoke:
+    needs: build
+    # Even if optional editing QA fails AFTER packaging, gather accurate app verification.
+    # A failed QA still fails the workflow; never call that scenario verified or release-ready.
+    if: ${{ always() && !cancelled() && needs.build.outputs.uploaded != '' }}
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ALAM-CAD-Windows-x64-candidate
+          path: delivery
+      - name: Clean Windows package CLI, journal, native ERC/DRC/parity and visible branded GUI
+        shell: pwsh
+        run: ./ci/Native.ps1 -Mode Smoke
