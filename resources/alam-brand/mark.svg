@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><title>ALAM CAD</title><rect x="2.5" y="2.5" width="91" height="91" rx="23" fill="#073528"/>
+ <rect x="4.5" y="4.5" width="87" height="87" rx="21" fill="none" stroke="#21865F" stroke-width="2"/>
+ <path d="M19 70 42 24 Q44 19 49 19 Q54 19 56 24 L77 70" fill="none" stroke="#9DF4C5" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M31 54 H47 L54 62 H67" fill="none" stroke="#52DF93" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="19" cy="70" r="6.1" fill="#9DF4C5"/><circle cx="19" cy="70" r="2.5" fill="#073528"/>
+ <circle cx="77" cy="70" r="6.1" fill="#9DF4C5"/><circle cx="77" cy="70" r="2.5" fill="#073528"/></svg>

@@ -21,6 +21,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA
  */
 
+#include <alam_cad_branding.h>
 #include "mergetool_frame.h"
 
 #include <base_units.h>
@@ -58,7 +59,7 @@ bool supportsMergetoolKind( KICAD_DIFF::DOC_KIND aKind )
 MERGETOOL_FRAME::MERGETOOL_FRAME( KIWAY* aKiway, wxWindow* aParent,
                                   const MERGETOOL_PATHS& aPaths ) :
         KIWAY_PLAYER( aKiway, aParent, FRAME_MERGETOOL,
-                      _( "KiCad Merge Tool" ), wxDefaultPosition,
+                      ALAM_CAD::ToolTitle( _( "Merge Tool" ) ), wxDefaultPosition,
                       wxWindow::FromDIP( wxSize( 400, 120 ), nullptr ),
                       wxDEFAULT_FRAME_STYLE | wxFRAME_NO_TASKBAR,
                       wxT( "MergeToolFrame" ), unityScale ),
@@ -87,7 +88,7 @@ int MERGETOOL_FRAME::RunMerge()
                                            "Output extension must be .kicad_pcb, .kicad_sch, "
                                            ".kicad_sym, or .kicad_mod." ),
                                         m_paths.output ),
-                      _( "KiCad Merge Tool" ), wxOK | wxICON_ERROR, this );
+                      ALAM_CAD::ToolTitle( _( "Merge Tool" ) ), wxOK | wxICON_ERROR, this );
         return CLI::EXIT_CODES::ERR_ARGS;
     }
 

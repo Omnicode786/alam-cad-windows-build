@@ -765,6 +765,15 @@ add_library( pcbnew_kiface_objects OBJECT
     ${PCBNEW_COMMON_SRCS}
     )
 
+# Off even for ordinary QA builds: experimental interactive bounded edit protocol.
+option( ALAM_CAD_ENABLE_NATIVE_SILK_V2_QA "Compile the opt-in ALAM silk move GUI rehearsal" OFF )
+if( ALAM_CAD_ENABLE_NATIVE_SILK_V2_QA )
+    target_sources( pcbnew_kiface_objects PRIVATE "${CMAKE_SOURCE_DIR}/alam-cad/editing/native_silk_v2.cpp" )
+    # The macro guards only the opt-in registration block in this TU. The class layouts are
+    # identical; do not invalidate hundreds of unrelated PCB object files on the QA rebuild.
+    set_property( SOURCE api/api_handler_pcb.cpp APPEND PROPERTY COMPILE_DEFINITIONS ALAM_ENABLE_SILK_V2_QA )
+endif()
+
 if( KICAD_USE_PCH )
     target_precompile_headers( pcbnew_kiface_objects
         PRIVATE

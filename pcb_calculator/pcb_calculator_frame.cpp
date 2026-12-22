@@ -17,6 +17,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+#include <alam_cad_branding.h>
 #include <wx/msgdlg.h>
 #include <wx/treebook.h>
 #include <wx/sizer.h>
@@ -64,13 +65,13 @@ END_EVENT_TABLE()
 
 
 PCB_CALCULATOR_FRAME::PCB_CALCULATOR_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
-    KIWAY_PLAYER( aKiway, aParent, FRAME_CALC, _( "Calculator Tools" ), wxDefaultPosition,
+    KIWAY_PLAYER( aKiway, aParent, FRAME_CALC, ALAM_CAD::ToolTitle( _( "Calculator Tools" ) ), wxDefaultPosition,
                   wxDefaultSize,
                   wxDEFAULT_FRAME_STYLE|wxRESIZE_BORDER|wxFULL_REPAINT_ON_RESIZE|wxTAB_TRAVERSAL,
                   wxT( "calculator_tools" ), unityScale ),
     m_lastNotebookPage( -1 )
 {
-    m_aboutTitle = _HKI( "KiCad Calculator Tools" );
+    m_aboutTitle = _HKI( "ALAM CAD Calculator Tools" );
 
     SHAPE_POLY_SET dummy;   // A ugly trick to force the linker to include
                             // some methods in code and avoid link errors
@@ -247,7 +248,7 @@ void PCB_CALCULATOR_FRAME::ShowChangedLanguage()
 {
     EDA_BASE_FRAME::ShowChangedLanguage();
 
-    SetTitle( _( "Calculator Tools" ) );
+    SetTitle( ALAM_CAD::ToolTitle( _( "Calculator Tools" ) ) );
 
     SaveSettings( config() );
     Freeze();

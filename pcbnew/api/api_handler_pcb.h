@@ -32,6 +32,8 @@
 #include <api/common/commands/variant_commands.pb.h>
 #include <api/common/commands/library_commands.pb.h>
 #include <kiway.h>
+#include <chrono>
+#include <optional>
 #include <properties/property_mgr.h>
 
 using namespace kiapi::board::jobs;
@@ -65,6 +67,34 @@ protected:
 
 private:
     typedef std::map<std::string, PROPERTY_BASE*> PROTO_PROPERTY_MAP;
+
+    struct SILK_V2_PLAN
+    {
+        std::string owner, id, item, serialized;
+        kiapi::common::types::DocumentSpecifier board;
+        int startX = 0, startY = 0, endX = 0, endY = 0, stamp = 0;
+        unsigned long long revision = 0;
+        std::chrono::steady_clock::time_point expires;
+    };
+
+    std::optional<SILK_V2_PLAN> m_silkV2Plan;  // One slot per GUI handler; never serialized.
+    bool m_silkV2ReviewOpen = false;
+    struct FOOTPRINT_V3_PLAN : SILK_V2_PLAN
+    {
+        int startAngle = 0, endAngle = 0;
+        bool rotate = false;
+        std::string wanted;
+    };
+    std::optional<FOOTPRINT_V3_PLAN> m_footprintV3Plan;
+    std::optional<FOOTPRINT_V3_PLAN> m_lastOwnFootprintV3; // Locally authored dirty-state fence only.
+    bool footprintStateUsableV3( const std::string& owner, const std::string& item );
+    HANDLER_RESULT<ReviewFootprintResultV3> inspectFootprintV3( const HANDLER_CONTEXT<InspectReviewFootprintV3>& );
+    HANDLER_RESULT<ReviewFootprintResultV3> previewFootprintV3( const HANDLER_CONTEXT<PreviewReviewFootprintStepV3>& );
+    HANDLER_RESULT<ReviewFootprintResultV3> applyFootprintV3( const HANDLER_CONTEXT<ApplyReviewFootprintStepV3>& );
+
+    HANDLER_RESULT<SilkTextMoveResultV2> previewSilkV2( const HANDLER_CONTEXT<PreviewSilkTextMoveV2>& );
+    HANDLER_RESULT<SilkTextMoveResultV2> applySilkV2( const HANDLER_CONTEXT<ApplySilkTextMoveV2>& );
+
 
     HANDLER_RESULT<commands::GetOpenDocumentsResponse> handleGetOpenDocuments(
             const HANDLER_CONTEXT<commands::GetOpenDocuments>& aCtx );

@@ -19,6 +19,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <alam_cad_branding.h>
 #include <wx/tokenzr.h>
 #include <bitmaps.h>
 #include <symbol_library_common.h>
@@ -109,7 +110,7 @@ SYMBOL_VIEWER_FRAME::SYMBOL_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
         m_libList( nullptr ),
         m_symbolList( nullptr )
 {
-    m_aboutTitle = _HKI( "KiCad Symbol Library Browser" );
+    m_aboutTitle = _HKI( "ALAM CAD Symbol Library Browser" );
 
     // Force the frame name used in config. the lib viewer frame has a name
     // depending on aFrameType (needed to identify the frame by wxWidgets),
@@ -1056,7 +1057,7 @@ void SYMBOL_VIEWER_FRAME::DisplayLibInfos()
         wxString title = row ? LIBRARY_MANAGER::GetFullURI( row, true )
                              : _( "[no library selected]" );
 
-        title += wxT( " \u2014 " ) + _( "Symbol Library Browser" );
+        title += wxT( " \u2014 " ) + ALAM_CAD::ToolTitle( _( "Symbol Library Browser" ) );
         SetTitle( title );
     }
 }

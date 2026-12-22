@@ -18,6 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <alam_cad_branding.h>
 #include <algorithm>
 #include <api/api_handler_sch.h>
 #include <api/api_server.h>
@@ -186,7 +187,7 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_showBorderAndTitleBlock = true;   // true to show sheet references
     m_supportsAutoSave = true;
     m_syncingPcbToSchSelection = false;
-    m_aboutTitle = _HKI( "KiCad Schematic Editor" );
+    m_aboutTitle = _HKI( "ALAM CAD Schematic Editor" );
     m_show_search = false;
     // Ensure timer has an owner before binding so it generates events.
     m_crossProbeFlashTimer.SetOwner( this );
@@ -1995,7 +1996,7 @@ void SCH_EDIT_FRAME::updateTitle()
         title = _( "[no schematic loaded]" );
     }
 
-    title += wxT( " \u2014 " ) + _( "Schematic Editor" );
+    title += wxT( " \u2014 " ) + ALAM_CAD::ToolTitle( _( "Schematic Editor" ) );
 
     SetTitle( title );
 }

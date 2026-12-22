@@ -42,6 +42,7 @@ public:
             m_IncludeUnspecified( true ),
             m_IncludeDNP( true ),
             m_SubstModels( true ),
+            m_FailOnMissingModels( false ),
             m_BoardOutlinesChainingEpsilon( BOARD_DEFAULT_CHAINING_EPSILON ),
             m_BoardOnly( false ),
             m_CutViasInBody( false ),
@@ -87,6 +88,7 @@ public:
     bool     m_IncludeUnspecified;
     bool     m_IncludeDNP;
     bool     m_SubstModels;
+    bool     m_FailOnMissingModels;
     double   m_BoardOutlinesChainingEpsilon;
     bool     m_BoardOnly;
     bool     m_CutViasInBody;

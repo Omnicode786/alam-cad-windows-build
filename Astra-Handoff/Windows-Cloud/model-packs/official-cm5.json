@@ -1,0 +1,340 @@
+{
+  "additional_pinned_legacy_sources": [
+    "fdd65b7b79d120b3c36b83c125297af7b4522f4f",
+    "d5db5cea003fe2b4b1c9b145f5fcbd5fdb48f8ca"
+  ],
+  "license": {
+    "bytes": 2101,
+    "git_blob": "314afa8a91e3273f3e90203b8382315bbb40bbfb",
+    "path": "LICENSE.md",
+    "sha256": "45d2bce75e5a4208f5afb01b8fb2c406e700371c4fe2b5f5cd5c443d46db4d8f",
+    "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+    "upstream_path": "LICENSE.md"
+  },
+  "models": [
+    {
+      "bytes": 43502,
+      "git_blob": "a5725e143e2db0a0a1e499bd95c9c9da94a4f82b",
+      "pack": "cm5",
+      "path": "Capacitor_SMD.3dshapes/C_0402_1005Metric.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "03e44c4b2b727b8d4b6b1fd598cbd12dd5e614f1dfeefa96a92a07e3a3b312a2",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Capacitor_SMD.3dshapes/C_0402_1005Metric.step"
+    },
+    {
+      "bytes": 18013,
+      "git_blob": "4f4a8f6ad2aa0b5b6331f09033f9e775012d3811",
+      "pack": "cm5",
+      "path": "Capacitor_SMD.3dshapes/C_0402_1005Metric.wrl",
+      "role": "declared",
+      "sha256": "edd1de5a07b3b6d903024aab93512280b5ae5ecc564adc079876b8d80168afc0",
+      "upstream_commit": "fdd65b7b79d120b3c36b83c125297af7b4522f4f",
+      "upstream_path": "Capacitor_SMD.3dshapes/C_0402_1005Metric.wrl"
+    },
+    {
+      "bytes": 43618,
+      "git_blob": "f6167ad807a7d5036a6c55ae86e5749114f82ec2",
+      "pack": "cm5",
+      "path": "Capacitor_SMD.3dshapes/C_0805_2012Metric.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "9a669c1a2f1ea25b88b401acef6efeaa80a067bd7da9db6993de719a7fbe155c",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+    },
+    {
+      "bytes": 18015,
+      "git_blob": "73f8aa3d1a6dbad17d1634def665ec1e7254b1f9",
+      "pack": "cm5",
+      "path": "Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl",
+      "role": "declared",
+      "sha256": "840481a5fd6d54a48d7a634404a9848de662816075c4569d2484b192c3fb2801",
+      "upstream_commit": "fdd65b7b79d120b3c36b83c125297af7b4522f4f",
+      "upstream_path": "Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl"
+    },
+    {
+      "bytes": 175299,
+      "git_blob": "6919a681b5097da16872257a52f1947964329fdd",
+      "pack": "cm5",
+      "path": "Capacitor_Tantalum_SMD.3dshapes/CP_EIA-3528-21_Kemet-B.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "dfe18bc321e2772dd597027a289d8e13b7b6f0320cfdd8f41c4492bdfe9f7f0c",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Capacitor_Tantalum_SMD.3dshapes/CP_EIA-3528-21_Kemet-B.step"
+    },
+    {
+      "bytes": 19027,
+      "git_blob": "1791d46eb60c85db9a11429a6d9c27c86550174c",
+      "pack": "cm5",
+      "path": "Capacitor_Tantalum_SMD.3dshapes/CP_EIA-3528-21_Kemet-B.wrl",
+      "role": "declared",
+      "sha256": "3d07e7fbfbcd0280909f8e7f5de52ca954354da01017c23500e7b865b7f09236",
+      "upstream_commit": "fdd65b7b79d120b3c36b83c125297af7b4522f4f",
+      "upstream_path": "Capacitor_Tantalum_SMD.3dshapes/CP_EIA-3528-21_Kemet-B.wrl"
+    },
+    {
+      "bytes": 73615,
+      "git_blob": "8fadd96437dbeeda8b9c2198d4a46f99988a4acb",
+      "pack": "cm5",
+      "path": "Connector_JST.3dshapes/JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "8980de73cbad53eb5e794fa02d776853bd9e12958c401f80c4b4c723ec196b98",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Connector_JST.3dshapes/JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical.step"
+    },
+    {
+      "bytes": 44789,
+      "git_blob": "f8932a14c3e81e2bf68f8faad6f3939f30843807",
+      "pack": "cm5",
+      "path": "Crystal.3dshapes/Crystal_SMD_3225-4Pin_3.2x2.5mm.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "d2a89df82ee5f0f56ef23ee59c8161b8d4e92af2b21959d72778316dde3f9f22",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Crystal.3dshapes/Crystal_SMD_3225-4Pin_3.2x2.5mm.step"
+    },
+    {
+      "bytes": 29809,
+      "git_blob": "a7d9458fdfc30241daa736b38d1fbe62e14596e8",
+      "pack": "cm5",
+      "path": "Crystal.3dshapes/Crystal_SMD_3225-4Pin_3.2x2.5mm.wrl",
+      "role": "declared",
+      "sha256": "5aae8f02639acee21d6df9c617a4f12283ea353d1eac3a77fea905ab07f7b1b2",
+      "upstream_commit": "fdd65b7b79d120b3c36b83c125297af7b4522f4f",
+      "upstream_path": "Crystal.3dshapes/Crystal_SMD_3225-4Pin_3.2x2.5mm.wrl"
+    },
+    {
+      "bytes": 32218,
+      "git_blob": "52e178bd2cef6a9bea1761c2b65d20baa444c0a9",
+      "pack": "cm5",
+      "path": "Inductor_SMD.3dshapes/L_Coilcraft_XAL5030-XXX.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "2422d17d23b0901ef6ec22efd68f29db821753e6e7e8cd66f7dcd75da9816462",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Inductor_SMD.3dshapes/L_Coilcraft_XAL5030-XXX.step"
+    },
+    {
+      "bytes": 29246,
+      "git_blob": "2a7802f87e2507f909181de9c3e0ad86ea6c5214",
+      "pack": "cm5",
+      "path": "Inductor_SMD.3dshapes/L_Coilcraft_XAL5030-XXX.wrl",
+      "role": "declared",
+      "sha256": "95fdaf4ab21c077da97d4f60757bb7930ef73b4d8296e2e4c88315b604b741de",
+      "upstream_commit": "fdd65b7b79d120b3c36b83c125297af7b4522f4f",
+      "upstream_path": "Inductor_SMD.3dshapes/L_Coilcraft_XAL5030-XXX.wrl"
+    },
+    {
+      "bytes": 8530,
+      "git_blob": "3fbcede2ee216b1ecb0c71b8810c231f8d8faaea",
+      "pack": "cm5",
+      "path": "Mounting_Wuerth.3dshapes/Mounting_Wuerth_WA-SMSI-M2_H8mm_9774080243.step",
+      "role": "declared",
+      "sha256": "ba8131a7dfa385c4dbbf04dc6fe69013db4a44f48b5cc9c70a9f2b902b87e3c4",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Mounting_Wuerth.3dshapes/Mounting_Wuerth_WA-SMSI-M2_H8mm_9774080243.step"
+    },
+    {
+      "bytes": 106980,
+      "git_blob": "8f1709753155bd09dfa9e61637cc9fe28180bf6a",
+      "pack": "cm5",
+      "path": "Package_DFN_QFN.3dshapes/DFN-8-1EP_2x2mm_P0.5mm_EP1.05x1.75mm.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "6fa3d9c73be1324e48a2bfab0712bbc4f7299c813a5c719f6c355515f8b7283a",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Package_DFN_QFN.3dshapes/DFN-8-1EP_2x2mm_P0.5mm_EP1.05x1.75mm.step"
+    },
+    {
+      "bytes": 33292,
+      "git_blob": "a920315797b93a2a44cc6b2c2cb8b2d731dc7bd8",
+      "pack": "cm5",
+      "path": "Package_DFN_QFN.3dshapes/DFN-8-1EP_2x2mm_P0.5mm_EP1.05x1.75mm.wrl",
+      "role": "declared",
+      "sha256": "d6809127b1efb448723239db2b162ad5e168ae5c4a60051f59a4a2199991f7bf",
+      "upstream_commit": "fdd65b7b79d120b3c36b83c125297af7b4522f4f",
+      "upstream_path": "Package_DFN_QFN.3dshapes/DFN-8-1EP_2x2mm_P0.5mm_EP1.05x1.75mm.wrl"
+    },
+    {
+      "bytes": 136601,
+      "git_blob": "a4c7860e82a5c85cde40726cfd67d77820511da2",
+      "pack": "cm5",
+      "path": "Package_LGA.3dshapes/LGA-16_3x3mm_P0.5mm_LayoutBorder3x5y.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "32ea0fdb39b966c900a2e690c3331e3a96381c7076fd4c4732355fea7c2d78e9",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Package_LGA.3dshapes/LGA-16_3x3mm_P0.5mm_LayoutBorder3x5y.step"
+    },
+    {
+      "bytes": 30671,
+      "git_blob": "cff8643e8293a3a038b3acc07d8fcb2f687edd09",
+      "pack": "cm5",
+      "path": "Package_LGA.3dshapes/LGA-16_3x3mm_P0.5mm_LayoutBorder3x5y.wrl",
+      "role": "declared",
+      "sha256": "ffbbc2cd6d8d3c23fe83f2dd3dbbf4196912a0bd0383817b1f0e64dcd0734aed",
+      "upstream_commit": "fdd65b7b79d120b3c36b83c125297af7b4522f4f",
+      "upstream_path": "Package_LGA.3dshapes/LGA-16_3x3mm_P0.5mm_LayoutBorder3x5y.wrl"
+    },
+    {
+      "bytes": 112123,
+      "git_blob": "c3b2216e9943df736f6fa33c62f6b13cdfb08035",
+      "pack": "cm5",
+      "path": "Package_SON.3dshapes/USON-10_2.5x1.0mm_P0.5mm.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "d9d0628ead2ac2bab888344afbd0ef8b0f5a4ba37641ccc66dcbe300e3a74ac0",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Package_SON.3dshapes/USON-10_2.5x1.0mm_P0.5mm.step"
+    },
+    {
+      "bytes": 40014,
+      "git_blob": "fa203ad9cf7e11aa1a76f92b2a1e10c1cf6431e4",
+      "pack": "cm5",
+      "path": "Package_SON.3dshapes/USON-10_2.5x1.0mm_P0.5mm.wrl",
+      "role": "declared",
+      "sha256": "46127c5b7079557a5a688af82bc9515fd045a82e1579af49700c0793042fa409",
+      "upstream_commit": "fdd65b7b79d120b3c36b83c125297af7b4522f4f",
+      "upstream_path": "Package_SON.3dshapes/USON-10_2.5x1.0mm_P0.5mm.wrl"
+    },
+    {
+      "bytes": 87532,
+      "git_blob": "817d0a496347f0ccc8ada766dbab28fb85ebd5d1",
+      "pack": "cm5",
+      "path": "Package_TO_SOT_SMD.3dshapes/SOT-23-5.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "720a6eab0024069bbee68e7cb4c3ff1149468a34611225cdc852662c5d0ec2b7",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Package_TO_SOT_SMD.3dshapes/SOT-23-5.step"
+    },
+    {
+      "bytes": 49877,
+      "git_blob": "eb460c73bf9db030030d37ffe40e08fa8d091f41",
+      "pack": "cm5",
+      "path": "Package_TO_SOT_SMD.3dshapes/SOT-23-5.wrl",
+      "role": "declared",
+      "sha256": "948f0fac31be6678900268969b124c7b1083633da2cd0068604780e562484a86",
+      "upstream_commit": "fdd65b7b79d120b3c36b83c125297af7b4522f4f",
+      "upstream_path": "Package_TO_SOT_SMD.3dshapes/SOT-23-5.wrl"
+    },
+    {
+      "bytes": 99639,
+      "git_blob": "80e369a05617b080768235c00a25db2ccd52587a",
+      "pack": "cm5",
+      "path": "Package_TO_SOT_SMD.3dshapes/SOT-23-6.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "c9fe686b4d1b56927a41fa84a9bc1efb61d8a45a123a3db43bcaa05c2891d635",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Package_TO_SOT_SMD.3dshapes/SOT-23-6.step"
+    },
+    {
+      "bytes": 56359,
+      "git_blob": "e5f05fc8b8c96fd489afafa306c97025ed608df5",
+      "pack": "cm5",
+      "path": "Package_TO_SOT_SMD.3dshapes/SOT-23-6.wrl",
+      "role": "declared",
+      "sha256": "01fe842f8ca8534456b365e2a38b77b8c61a07e4133d79187d0df9d46037051b",
+      "upstream_commit": "fdd65b7b79d120b3c36b83c125297af7b4522f4f",
+      "upstream_path": "Package_TO_SOT_SMD.3dshapes/SOT-23-6.wrl"
+    },
+    {
+      "bytes": 60296,
+      "git_blob": "4100ae1025fec0121b9cb80773b84d266db0b074",
+      "pack": "cm5",
+      "path": "Package_TO_SOT_SMD.3dshapes/SOT-23.step",
+      "role": "declared",
+      "sha256": "dd5d1711204e1d8d26cd11490923bd84340820baa69538c385a4300ec2539bc0",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Package_TO_SOT_SMD.3dshapes/SOT-23.step"
+    },
+    {
+      "bytes": 89216,
+      "git_blob": "5afb60bd3a8e6ec73a3226158c309348a50de3b3",
+      "pack": "cm5",
+      "path": "Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "2860de5b7b085919ff6e952148353f928798588d9f544dc69430545aff2ba908",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.step"
+    },
+    {
+      "bytes": 46513,
+      "git_blob": "c854c76c5613c9adf32d5b1ee148b556f0253b2f",
+      "pack": "cm5",
+      "path": "Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.wrl",
+      "role": "declared",
+      "sha256": "7d41c52d1b0460b3a7a6449c12f834bb0213da1bd63a8ac2b4b50348e72073f7",
+      "upstream_commit": "fdd65b7b79d120b3c36b83c125297af7b4522f4f",
+      "upstream_path": "Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.wrl"
+    },
+    {
+      "bytes": 40756,
+      "git_blob": "7f0c353f8ebaa364e1f12149ab1768d9da85f02a",
+      "pack": "cm5",
+      "path": "Resistor_SMD.3dshapes/R_0402_1005Metric.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "91507e5af4251cb4ef38e04889c9b98da29904432bd83786bba13ae9b605eacb",
+      "upstream_commit": "a0244fe3442823dbb052ebc4820b4c2951e1742c",
+      "upstream_path": "Resistor_SMD.3dshapes/R_0402_1005Metric.step"
+    },
+    {
+      "bytes": 14831,
+      "git_blob": "3bf359dbac44729acf0990f5f07c013fcad8bbe7",
+      "pack": "cm5",
+      "path": "Resistor_SMD.3dshapes/R_0402_1005Metric.wrl",
+      "role": "declared",
+      "sha256": "ce89655575a3858f28f001c08aed3f4e4a4b85833d9d3366e0902e44e8d0ebd8",
+      "upstream_commit": "fdd65b7b79d120b3c36b83c125297af7b4522f4f",
+      "upstream_path": "Resistor_SMD.3dshapes/R_0402_1005Metric.wrl"
+    }
+  ],
+  "reference_board": {
+    "declarations_by_namespace": {
+      "foreign_absolute": 5,
+      "official": 53,
+      "project_local": 10,
+      "third_party_variable": 9
+    },
+    "footprints": 112,
+    "git_blob": "9fd87f0c83559df127877617699efcb1449265ee",
+    "hidden_model_declarations": 2,
+    "missing_after_checked_legacy_sources": [
+      "Connector_JST.3dshapes/JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical.wrl"
+    ],
+    "missing_at_upstream_pin": [
+      "Capacitor_SMD.3dshapes/C_0402_1005Metric.wrl",
+      "Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl",
+      "Capacitor_Tantalum_SMD.3dshapes/CP_EIA-3528-21_Kemet-B.wrl",
+      "Connector_JST.3dshapes/JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical.wrl",
+      "Crystal.3dshapes/Crystal_SMD_3225-4Pin_3.2x2.5mm.wrl",
+      "Inductor_SMD.3dshapes/L_Coilcraft_XAL5030-XXX.wrl",
+      "Package_DFN_QFN.3dshapes/DFN-8-1EP_2x2mm_P0.5mm_EP1.05x1.75mm.wrl",
+      "Package_LGA.3dshapes/LGA-16_3x3mm_P0.5mm_LayoutBorder3x5y.wrl",
+      "Package_SON.3dshapes/USON-10_2.5x1.0mm_P0.5mm.wrl",
+      "Package_TO_SOT_SMD.3dshapes/SOT-23-5.wrl",
+      "Package_TO_SOT_SMD.3dshapes/SOT-23-6.wrl",
+      "Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.wrl",
+      "Resistor_SMD.3dshapes/R_0402_1005Metric.wrl"
+    ],
+    "official_refs_by_path": {
+      "Capacitor_SMD.3dshapes/C_0402_1005Metric.wrl": 9,
+      "Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl": 9,
+      "Capacitor_Tantalum_SMD.3dshapes/CP_EIA-3528-21_Kemet-B.wrl": 1,
+      "Connector_JST.3dshapes/JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical.wrl": 1,
+      "Crystal.3dshapes/Crystal_SMD_3225-4Pin_3.2x2.5mm.wrl": 1,
+      "Inductor_SMD.3dshapes/L_Coilcraft_XAL5030-XXX.wrl": 1,
+      "Mounting_Wuerth.3dshapes/Mounting_Wuerth_WA-SMSI-M2_H8mm_9774080243.step": 1,
+      "Package_DFN_QFN.3dshapes/DFN-8-1EP_2x2mm_P0.5mm_EP1.05x1.75mm.wrl": 1,
+      "Package_LGA.3dshapes/LGA-16_3x3mm_P0.5mm_LayoutBorder3x5y.wrl": 1,
+      "Package_SON.3dshapes/USON-10_2.5x1.0mm_P0.5mm.wrl": 2,
+      "Package_TO_SOT_SMD.3dshapes/SOT-23-5.wrl": 1,
+      "Package_TO_SOT_SMD.3dshapes/SOT-23-6.wrl": 1,
+      "Package_TO_SOT_SMD.3dshapes/SOT-23.step": 3,
+      "Package_TO_SOT_SMD.3dshapes/SOT-353_SC-70-5.wrl": 1,
+      "Resistor_SMD.3dshapes/R_0402_1005Metric.wrl": 20
+    },
+    "path": "demos/cm5_minima/CM5_MINIMA_3.kicad_pcb",
+    "upstream_commit": "1f667ac525d6b29f66e28f75daefec7ee619c571",
+    "without_model_declaration": 40
+  },
+  "revisions": {
+    "cm5": "a0244fe3442823dbb052ebc4820b4c2951e1742c"
+  },
+  "schema": 1,
+  "upstream": "https://gitlab.com/kicad/libraries/kicad-packages3D"
+}

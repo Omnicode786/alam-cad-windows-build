@@ -19,6 +19,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <alam_cad_branding.h>
 #include <wx/filename.h>
 #include <wx/msgdlg.h>
 #include <wx/string.h>
@@ -103,7 +104,7 @@ EDA_3D_VIEWER_FRAME::EDA_3D_VIEWER_FRAME( KIWAY* aKiway, PCB_BASE_FRAME* aParent
     wxLogTrace( m_logTrace, wxT( "EDA_3D_VIEWER_FRAME::EDA_3D_VIEWER_FRAME %s" ), aTitle );
 
     m_disable_ray_tracing = false;
-    m_aboutTitle = _HKI( "KiCad 3D Viewer" );
+    m_aboutTitle = _HKI( "ALAM CAD 3D Viewer" );
 
     // Give it an icon
     wxIcon icon;
@@ -656,7 +657,7 @@ void EDA_3D_VIEWER_FRAME::ShowChangedLanguage()
 {
     EDA_BASE_FRAME::ShowChangedLanguage();
 
-    SetTitle( _( "3D Viewer" ) );
+    SetTitle( ALAM_CAD::ToolTitle( _( "3D Viewer" ) ) );
     RecreateToolbars();
 
     if( m_appearancePanel )

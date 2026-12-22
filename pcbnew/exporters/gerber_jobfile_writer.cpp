@@ -23,8 +23,7 @@
  * @brief Functions to create the Gerber job file in JSON format.
  */
 
-#include <fstream>
-#include <iomanip>
+#include <wx/file.h>
 #include <vector>
 
 #include <build_version.h>
@@ -164,7 +163,10 @@ void GERBER_JOBFILE_WRITER::addJSONHeader()
 bool GERBER_JOBFILE_WRITER::WriteJSONJobFile( const wxString& aFullFilename )
 {
     // Note: in Gerber job file, dimensions are in mm, and are floating numbers
-    std::ofstream file( aFullFilename.ToUTF8() );
+    wxTempFile file( aFullFilename );
+
+    if( !file.IsOpened() )
+        return false;
 
     m_json = nlohmann::ordered_json( {} );
 
@@ -183,9 +185,8 @@ bool GERBER_JOBFILE_WRITER::WriteJSONJobFile( const wxString& aFullFilename )
     // output the board stackup:
     addJSONMaterialStackup();
 
-    file << std::setw( 2 ) << m_json << std::endl;
-
-    return true;
+    const std::string json = m_json.dump( 2 ) + '\n';
+    return file.Write( json.data(), json.size() ) && file.Flush() && file.Commit();
 }
 
 

@@ -29,7 +29,32 @@
 #include <settings/common_settings.h>
 #include <widgets/panel_notebook_base.h>
 #include <widgets/wx_aui_art_providers.h>
-#include <gal/color4d.h>
+#include <alam_cad_branding.h>
+
+#ifdef __WXMSW__
+#include <wx/msw/wrapwin.h>
+#endif
+
+namespace
+{
+// Keep platform-selected contrast colours in Windows accessibility mode.
+// Native layer, net, selection, rule and tool-status colours are never changed here.
+bool useBrandChrome()
+{
+#ifdef __WXMSW__
+    HIGHCONTRASTW contrast{};
+    contrast.cbSize = sizeof( contrast );
+
+    if( !SystemParametersInfoW( SPI_GETHIGHCONTRAST, sizeof( contrast ), &contrast, 0 )
+        || ( contrast.dwFlags & HCF_HIGHCONTRASTON ) )
+    {
+        return false;
+    }
+#endif
+
+    return true;
+}
+} // namespace
 
 #if wxCHECK_VERSION( 3, 3, 0 )
 wxSize WX_AUI_TOOLBAR_ART::GetToolSize( wxReadOnlyDC& aDc, wxWindow* aWindow,
@@ -183,11 +208,13 @@ void WX_AUI_TOOLBAR_ART::DrawButton( wxDC& aDc, wxWindow* aWindow, const wxAuiTo
 
 void WX_AUI_TOOLBAR_ART::saturateHighlightColor()
 {
-#ifdef __WXOSX__
-    // Use a slightly stronger highlight colour over grey toolbar backgrounds
-    KIGFX::COLOR4D highlight( m_highlightColour );
-    m_highlightColour = highlight.Saturate( 0.6 ).ToColour();
-#endif
+    if( useBrandChrome() )
+    {
+        const wxColour accent = ALAM_CAD::AccentOn( wxSystemSettings::GetColour( wxSYS_COLOUR_BTNFACE ) );
+
+        if( accent.IsOk() )
+            m_highlightColour = accent;
+    }
 }
 
 
@@ -315,8 +342,24 @@ WX_AUI_DOCK_ART::WX_AUI_DOCK_ART() :
     m_captionSize = ( wxNORMAL_FONT->GetPointSize() * 7 ) / 4 + 6;
 #endif
 
-    SetColour( wxAUI_DOCKART_ACTIVE_CAPTION_TEXT_COLOUR,
-               wxSystemSettings::GetColour( wxSYS_COLOUR_BTNTEXT ) );
+    const wxColour base = wxSystemSettings::GetColour( wxSYS_COLOUR_BTNFACE );
+    const wxColour accent = ALAM_CAD::AccentOn( base );
+
+    if( useBrandChrome() && accent.IsOk() )
+    {
+        const auto tint = []( unsigned aBase, unsigned aAccent )
+        {
+            return ( 7 * aBase + aAccent + 4 ) / 8;
+        };
+
+        const wxColour active( tint( base.Red(), accent.Red() ),
+                               tint( base.Green(), accent.Green() ),
+                               tint( base.Blue(), accent.Blue() ) );
+        SetColour( wxAUI_DOCKART_ACTIVE_CAPTION_COLOUR, active );
+        SetColour( wxAUI_DOCKART_ACTIVE_CAPTION_GRADIENT_COLOUR, active );
+        SetColour( wxAUI_DOCKART_ACTIVE_CAPTION_TEXT_COLOUR, ALAM_CAD::AccentOn( active ) );
+    }
+
     SetColour( wxAUI_DOCKART_INACTIVE_CAPTION_TEXT_COLOUR,
                wxSystemSettings::GetColour( wxSYS_COLOUR_BTNTEXT ) );
 

@@ -1,0 +1,231 @@
+{
+  "footprint_source": {
+    "commit": "eccfd9e53926f0d28096f0b80a9e49ecb21f19f5",
+    "repo": "https://gitlab.com/kicad/libraries/kicad-footprints",
+    "verified_declarations": {
+      "Capacitor_SMD.3dshapes/C_0805_2012Metric.step": {
+        "declaration": "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step",
+        "footprint_path": "Capacitor_SMD.pretty/C_0805_2012Metric.kicad_mod",
+        "git_blob": "85188009b643fd34e6df53d07bde315851236128",
+        "library_id": "Capacitor_SMD:C_0805_2012Metric",
+        "pad_numbers": [
+          "1",
+          "2"
+        ]
+      },
+      "Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x05_P2.54mm_Vertical.step": {
+        "declaration": "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x05_P2.54mm_Vertical.step",
+        "footprint_path": "Connector_PinHeader_2.54mm.pretty/PinHeader_2x05_P2.54mm_Vertical.kicad_mod",
+        "git_blob": "2da0555c439b7de8805e4a4fdb45e7e5b8a0fe3b",
+        "library_id": "Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10"
+        ]
+      },
+      "Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x08_P2.54mm_Vertical.step": {
+        "declaration": "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x08_P2.54mm_Vertical.step",
+        "footprint_path": "Connector_PinHeader_2.54mm.pretty/PinHeader_2x08_P2.54mm_Vertical.kicad_mod",
+        "git_blob": "26ded0f05cf5f5e5c395ff7f2e7e9fbb49954bf0",
+        "library_id": "Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16"
+        ]
+      },
+      "Package_DIP.3dshapes/DIP-16_W7.62mm.step": {
+        "declaration": "${KICAD10_3DMODEL_DIR}/Package_DIP.3dshapes/DIP-16_W7.62mm.step",
+        "footprint_path": "Package_DIP.pretty/DIP-16_W7.62mm.kicad_mod",
+        "git_blob": "470f610aa57bce0b60de307152ec0075dcca603f",
+        "library_id": "Package_DIP:DIP-16_W7.62mm",
+        "pad_numbers": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16"
+        ]
+      },
+      "Resistor_SMD.3dshapes/R_0805_2012Metric.step": {
+        "declaration": "${KICAD10_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step",
+        "footprint_path": "Resistor_SMD.pretty/R_0805_2012Metric.kicad_mod",
+        "git_blob": "44825545f5c9edeac2651d2b9218fa804580df99",
+        "library_id": "Resistor_SMD:R_0805_2012Metric",
+        "pad_numbers": [
+          "1",
+          "2"
+        ]
+      }
+    }
+  },
+  "license": {
+    "bytes": 2101,
+    "git_blob": "314afa8a91e3273f3e90203b8382315bbb40bbfb",
+    "path": "LICENSE.md",
+    "sha256": "45d2bce75e5a4208f5afb01b8fb2c406e700371c4fe2b5f5cd5c443d46db4d8f",
+    "upstream_commit": "706ebf838bc436fbfd8ff19ad9da44e89574bc11",
+    "upstream_path": "LICENSE.md"
+  },
+  "models": [
+    {
+      "bytes": 43618,
+      "git_blob": "f6167ad807a7d5036a6c55ae86e5749114f82ec2",
+      "pack": "four-layer",
+      "path": "Capacitor_SMD.3dshapes/C_0805_2012Metric.step",
+      "role": "declared",
+      "sha256": "9a669c1a2f1ea25b88b401acef6efeaa80a067bd7da9db6993de719a7fbe155c",
+      "upstream_commit": "706ebf838bc436fbfd8ff19ad9da44e89574bc11",
+      "upstream_path": "Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+    },
+    {
+      "bytes": 43450,
+      "git_blob": "b006e2f220caed751133425221c41c6f6d2e7881",
+      "pack": "reference",
+      "path": "Capacitor_SMD.3dshapes/C_1206_3216Metric.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "11e948c72c90e2b6322436b72745f40ff4e8ba0da64fb2a0df943dfa61e89c1a",
+      "upstream_commit": "417c4ea884a0d1501061f511730604890bbb0a35",
+      "upstream_path": "Capacitor_SMD.3dshapes/C_1206_3216Metric.step"
+    },
+    {
+      "bytes": 18015,
+      "git_blob": "fe7a13d8b7f3c96d9e376fb06cb806c8ec1af9b5",
+      "pack": "reference",
+      "path": "Capacitor_SMD.3dshapes/C_1206_3216Metric.wrl",
+      "role": "declared",
+      "sha256": "c8ce7903eeaceb189976a04f0f67070ad0fe21a7bbcd6605fe60786704368afd",
+      "upstream_commit": "417c4ea884a0d1501061f511730604890bbb0a35",
+      "upstream_path": "Capacitor_SMD.3dshapes/C_1206_3216Metric.wrl"
+    },
+    {
+      "bytes": 305690,
+      "git_blob": "40f2edb4009b9ce0665c1650dd36790235863274",
+      "pack": "four-layer",
+      "path": "Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x05_P2.54mm_Vertical.step",
+      "role": "declared",
+      "sha256": "cd99322b0ccc253157acbe9c5c672ce9b37dbcd4d59fb001240a93110052cdce",
+      "upstream_commit": "706ebf838bc436fbfd8ff19ad9da44e89574bc11",
+      "upstream_path": "Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x05_P2.54mm_Vertical.step"
+    },
+    {
+      "bytes": 489858,
+      "git_blob": "1cdbde8127da8d1106748ab60aa8b55c146fe6af",
+      "pack": "four-layer",
+      "path": "Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x08_P2.54mm_Vertical.step",
+      "role": "declared",
+      "sha256": "5a7d2f8d82d727fad3483901c856e208b440c5b5c552478a16c467d57a004191",
+      "upstream_commit": "706ebf838bc436fbfd8ff19ad9da44e89574bc11",
+      "upstream_path": "Connector_PinHeader_2.54mm.3dshapes/PinHeader_2x08_P2.54mm_Vertical.step"
+    },
+    {
+      "bytes": 517043,
+      "git_blob": "03c0c490a360a1b6e3c2b3f405cfbd8062bb3fae",
+      "pack": "four-layer",
+      "path": "Package_DIP.3dshapes/DIP-16_W7.62mm.step",
+      "role": "declared",
+      "sha256": "17a30b1f0ab3fd5384a1231e3c63c394888d5b952c542a8c189e023ed3467464",
+      "upstream_commit": "706ebf838bc436fbfd8ff19ad9da44e89574bc11",
+      "upstream_path": "Package_DIP.3dshapes/DIP-16_W7.62mm.step"
+    },
+    {
+      "bytes": 174941,
+      "git_blob": "0e2b8a7282deb721d9154643db93b25c19cae85b",
+      "pack": "reference",
+      "path": "Package_TO_SOT_SMD.3dshapes/SOT-23-5.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "3b70f1b6dd947543fda90b947f91f2e2804766c39b78e56c87f1448dfd575ed8",
+      "upstream_commit": "417c4ea884a0d1501061f511730604890bbb0a35",
+      "upstream_path": "Package_TO_SOT_SMD.3dshapes/SOT-23-5.step"
+    },
+    {
+      "bytes": 49877,
+      "git_blob": "eb460c73bf9db030030d37ffe40e08fa8d091f41",
+      "pack": "reference",
+      "path": "Package_TO_SOT_SMD.3dshapes/SOT-23-5.wrl",
+      "role": "declared",
+      "sha256": "948f0fac31be6678900268969b124c7b1083633da2cd0068604780e562484a86",
+      "upstream_commit": "417c4ea884a0d1501061f511730604890bbb0a35",
+      "upstream_path": "Package_TO_SOT_SMD.3dshapes/SOT-23-5.wrl"
+    },
+    {
+      "bytes": 40592,
+      "git_blob": "56fa3aff63e34ff594185da0ba1ff2008a26646d",
+      "pack": "four-layer",
+      "path": "Resistor_SMD.3dshapes/R_0805_2012Metric.step",
+      "role": "declared",
+      "sha256": "ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2",
+      "upstream_commit": "706ebf838bc436fbfd8ff19ad9da44e89574bc11",
+      "upstream_path": "Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+    },
+    {
+      "bytes": 40414,
+      "git_blob": "6053a5f515116a15a1860e88fd6d0b34b1eb1eb9",
+      "pack": "reference",
+      "path": "Resistor_SMD.3dshapes/R_1206_3216Metric.step",
+      "role": "same-basename STEP companion for native --subst-models",
+      "sha256": "f5d1ea5c47935091292bd1c6c698e0df88d3d4bbf92bf66b4c97e49df5be9ebc",
+      "upstream_commit": "417c4ea884a0d1501061f511730604890bbb0a35",
+      "upstream_path": "Resistor_SMD.3dshapes/R_1206_3216Metric.step"
+    },
+    {
+      "bytes": 14807,
+      "git_blob": "773d4219b9fe6c54dc11a03fe00d2ffaa5a819fa",
+      "pack": "reference",
+      "path": "Resistor_SMD.3dshapes/R_1206_3216Metric.wrl",
+      "role": "declared",
+      "sha256": "fd1e45a3ad518b96159257b98228b98775f69cf56040c56fb9725bf700f4b34b",
+      "upstream_commit": "417c4ea884a0d1501061f511730604890bbb0a35",
+      "upstream_path": "Resistor_SMD.3dshapes/R_1206_3216Metric.wrl"
+    }
+  ],
+  "reference_board": {
+    "commit": "1f667ac525d6b29f66e28f75daefec7ee619c571",
+    "declared_paths": [
+      "Capacitor_SMD.3dshapes/C_1206_3216Metric.wrl",
+      "Package_TO_SOT_SMD.3dshapes/SOT-23-5.wrl",
+      "Resistor_SMD.3dshapes/R_1206_3216Metric.wrl"
+    ],
+    "git_blob": "25ee0a0aa13178dcd71a9760167bb2e9fbec16e2",
+    "path": "qa/data/cli/basic_test/basic_test.kicad_pcb",
+    "upstream_repo": "https://gitlab.com/kicad/code/kicad"
+  },
+  "revisions": {
+    "four-layer": "706ebf838bc436fbfd8ff19ad9da44e89574bc11",
+    "reference": "417c4ea884a0d1501061f511730604890bbb0a35"
+  },
+  "schema": 1,
+  "upstream": "https://gitlab.com/kicad/libraries/kicad-packages3D"
+}

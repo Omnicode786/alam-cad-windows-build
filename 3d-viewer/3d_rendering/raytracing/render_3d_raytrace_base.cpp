@@ -488,7 +488,7 @@ void RENDER_3D_RAYTRACE_BASE::renderBlockTracing( uint8_t* ptrPBO, signed int iB
 
     for( unsigned int y = 0; y < RAYPACKET_DIM; ++y )
     {
-        const float posYfactor = (float) ( blockPosI.y + y ) / (float) m_windowSize.y;
+        const float posYfactor = m_backgroundRows.Factor( blockPosI.y + y, m_windowSize.y );
 
         bgColor[y] = m_backgroundColorTop * SFVEC4F(posYfactor) +
                      m_backgroundColorBottom * ( SFVEC4F(1.0f) - SFVEC4F(posYfactor) );
@@ -839,7 +839,7 @@ void RENDER_3D_RAYTRACE_BASE::renderPreview( uint8_t* ptrPBO )
                 for( unsigned int y = 0; y < RAYPACKET_DIM; ++y )
                 {
                     const float posYfactor =
-                            (float) ( windowsPos.y + y * 4.0f ) / (float) m_windowSize.y;
+                            m_backgroundRows.Factor( windowsPos.y + y * 4.0f, m_windowSize.y );
 
                     bgColor[y] = bgTopColor * SFVEC4F( posYfactor )
                                  + bgBotColor * ( SFVEC4F( 1.0f ) - SFVEC4F( posYfactor ) );

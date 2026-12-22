@@ -42,7 +42,7 @@ PANEL_STARTWIZARD_SETTINGS_BASE::PANEL_STARTWIZARD_SETTINGS_BASE( wxWindow* pare
 
 	bSizer6->Add( bSizer5, 1, wxEXPAND, 5 );
 
-	m_lblPathError = new wxStaticText( this, wxID_ANY, _("The selected path does not contain valid KiCad settings!"), wxDefaultPosition, wxDefaultSize, 0 );
+	m_lblPathError = new wxStaticText( this, wxID_ANY, _("The selected path does not contain valid ALAM CAD or compatible KiCad settings."), wxDefaultPosition, wxDefaultSize, 0 );
 	m_lblPathError->Wrap( -1 );
 	m_lblPathError->SetForegroundColour( wxColour( 255, 43, 0 ) );
 	m_lblPathError->Hide();

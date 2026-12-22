@@ -34,6 +34,7 @@
 #define ARG_NO_UNSPECIFIED "--no-unspecified"
 #define ARG_NO_DNP "--no-dnp"
 #define ARG_SUBST_MODELS "--subst-models"
+#define ARG_FAIL_ON_MISSING_MODELS "--fail-on-missing-models"
 #define ARG_FORCE "--force"
 #define ARG_MIN_DISTANCE "--min-distance"
 #define ARG_USER_ORIGIN "--user-origin"
@@ -107,7 +108,12 @@ CLI::PCB_EXPORT_3D_COMMAND::PCB_EXPORT_3D_COMMAND( const std::string&        aNa
                 .help( UTF8STDSTR( _( "Use Drill Origin for output origin" ) ) )
                 .flag();
 
-        m_argParser.add_argument( "--subst-models" )
+        m_argParser.add_argument( ARG_FAIL_ON_MISSING_MODELS )
+                .help( UTF8STDSTR( _( "Do not write the assembly if a selected, visible component model "
+                                      "cannot be found or imported" ) ) )
+                .flag();
+
+        m_argParser.add_argument( ARG_SUBST_MODELS )
                 .help( UTF8STDSTR( _( "Substitute STEP or IGS models with the same name in place "
                                       "of VRML models" ) ) )
                 .flag();
@@ -226,6 +232,7 @@ int CLI::PCB_EXPORT_3D_COMMAND::doPerform( KIWAY& aKiway )
         params.m_UseDrillOrigin = m_argParser.get<bool>( ARG_DRILL_ORIGIN );
         params.m_UseGridOrigin = m_argParser.get<bool>( ARG_GRID_ORIGIN );
         params.m_SubstModels = m_argParser.get<bool>( ARG_SUBST_MODELS );
+        params.m_FailOnMissingModels = m_argParser.get<bool>( ARG_FAIL_ON_MISSING_MODELS );
         params.m_CutViasInBody = m_argParser.get<bool>( ARG_CUT_VIAS_IN_BODY );
         params.m_ExportBoardBody = !m_argParser.get<bool>( ARG_NO_BOARD_BODY );
         params.m_ExportComponents = !m_argParser.get<bool>( ARG_NO_COMPONENTS );

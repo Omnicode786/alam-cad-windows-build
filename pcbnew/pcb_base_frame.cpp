@@ -21,6 +21,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <alam_cad_branding.h>
 #include <boost/version.hpp>
 #include <boost/uuid/entropy_error.hpp>
 
@@ -673,7 +674,7 @@ EDA_3D_VIEWER_FRAME* PCB_BASE_FRAME::CreateAndShow3D_Frame()
     EDA_3D_VIEWER_FRAME* draw3DFrame = GetOur3DViewerFrame();
 
     if( !draw3DFrame )
-        draw3DFrame = new EDA_3D_VIEWER_FRAME( &Kiway(), this, _( "3D Viewer" ) );
+        draw3DFrame = new EDA_3D_VIEWER_FRAME( &Kiway(), this, ALAM_CAD::ToolTitle( _( "3D Viewer" ) ) );
 
     // Raising the window does not show the window on Windows if iconized. This should work
     // on any platform.

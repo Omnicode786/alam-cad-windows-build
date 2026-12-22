@@ -17,6 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <alam_cad_branding.h>
 #include <bitmaps.h>
 #include <bitmap_store.h>
 #include <kicad_manager_frame.h>
@@ -124,6 +125,7 @@ void PANEL_KICAD_LAUNCHER::CreateLaunchers()
 
                 m_scrolledWindow->SetFont( titleFont ); // Use font inheritance to avoid extra SetFont call.
                 wxStaticText* label = new wxStaticText( m_scrolledWindow, wxID_ANY, aAction.GetFriendlyName() );
+                label->SetForegroundColour( ALAM_CAD::AccentOn( m_scrolledWindow->GetBackgroundColour() ) );
                 label->SetToolTip( aAction.GetTooltip() );
 
                 m_scrolledWindow->SetFont( helpFont ); // Use font inheritance to avoid extra SetFont call.

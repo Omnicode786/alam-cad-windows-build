@@ -131,6 +131,16 @@ API_HANDLER_PCB::API_HANDLER_PCB( PCB_EDIT_FRAME* aFrame ) :
 API_HANDLER_PCB::API_HANDLER_PCB( std::shared_ptr<PCB_CONTEXT> aContext, PCB_EDIT_FRAME* aFrame ) :
         API_HANDLER_BOARD( std::move( aContext ), aFrame )
 {
+#ifdef ALAM_ENABLE_SILK_V2_QA
+    if( aFrame )
+    {
+        registerHandler<PreviewSilkTextMoveV2, SilkTextMoveResultV2>( &API_HANDLER_PCB::previewSilkV2 );
+        registerHandler<ApplySilkTextMoveV2, SilkTextMoveResultV2>( &API_HANDLER_PCB::applySilkV2 );
+        registerHandler<InspectReviewFootprintV3, ReviewFootprintResultV3>( &API_HANDLER_PCB::inspectFootprintV3 );
+        registerHandler<PreviewReviewFootprintStepV3, ReviewFootprintResultV3>( &API_HANDLER_PCB::previewFootprintV3 );
+        registerHandler<ApplyReviewFootprintStepV3, ReviewFootprintResultV3>( &API_HANDLER_PCB::applyFootprintV3 );
+    }
+#endif
     registerHandler<GetOpenDocuments, GetOpenDocumentsResponse>(
             &API_HANDLER_PCB::handleGetOpenDocuments );
     registerHandler<SaveDocument, Empty>( &API_HANDLER_PCB::handleSaveDocument );

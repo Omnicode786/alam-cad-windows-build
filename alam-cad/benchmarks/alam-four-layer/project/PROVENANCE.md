@@ -1,0 +1,3 @@
+# CircuitDeck-16 library provenance
+
+Original ALAM CAD board and schematic; generated design independently checked by its native CLI. The embedded symbol and footprint sources are the KiCad libraries: https://gitlab.com/kicad/libraries/kicad-symbols/-/tree/63659d9742145fe38f5a04081971d3ca3944c313 and https://gitlab.com/kicad/libraries/kicad-footprints/-/tree/eccfd9e53926f0d28096f0b80a9e49ecb21f19f5. Their licenses are in licenses/. The downloadable review package additionally includes five unmodified KiCad STEP models and their original notices in models/, including the upstream URL, commit and SHA-256 per file. Four mounting holes are intentionally unpopulated. No claim that these nominal models are manufacturer tolerance drawings.

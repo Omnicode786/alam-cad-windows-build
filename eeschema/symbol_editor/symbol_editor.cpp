@@ -19,6 +19,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <alam_cad_branding.h>
 #include <pgm_base.h>
 #include <clipboard.h>
 #include <confirm.h>
@@ -63,7 +64,7 @@
 
 void SYMBOL_EDIT_FRAME::UpdateTitle()
 {
-    SetTitle( _( "Symbol Editor" ) );
+    SetTitle( ALAM_CAD::ToolTitle( _( "Symbol Editor" ) ) );
 }
 
 

@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "base": "CAPABILITY-REGISTER.json",
+  "state": "development candidate; states below refer to specific methods, not an installed V2 release",
+  "operations": [
+    {
+      "id": "models.saved.audit",
+      "files": [
+        "alam-cad/mcp_stdio/engineering.py",
+        "alam-cad/mcp_stdio/model_coverage.py"
+      ],
+      "symbols": [
+        "MODELS"
+      ],
+      "data": "allowlisted saved PCB bytes, item IDs, declarations and scoped file availability",
+      "access": "opt-in MCP read-only, revision-bound",
+      "evidence": [
+        "alam-cad/mcp_stdio/test_model_coverage.py",
+        "alam-cad/mcp_stdio/test_models_stdio.py"
+      ],
+      "missing": "File presence is not a successful render or a mechanical fit check."
+    },
+    {
+      "id": "edit.qa.native.step",
+      "files": [
+        "alam-cad/editing/native_silk_v2.cpp",
+        "pcbnew/api/api_handler_pcb.cpp",
+        "api/proto/board/board_commands.proto"
+      ],
+      "symbols": [
+        "API_HANDLER_PCB::previewFootprintV3",
+        "API_HANDLER_PCB::applyFootprintV3",
+        "BOARD_COMMIT"
+      ],
+      "data": "bound document, revision, item, one-use proposal, exact pose",
+      "access": "separate opt-in native QA target; production default off",
+      "evidence": [
+        "alam-cad/editing/test_placement_v3.cpp",
+        "alam-cad/editing/test_fixture_v3_mcp.py"
+      ],
+      "missing": "Not an unrestricted writer. Require linked native editor with human approval, pose readback, Undo/Redo, and reconnect before live claims."
+    },
+    {
+      "id": "workflow.native.fixture",
+      "files": [
+        "alam-cad/editing/fixture_v3_mcp.py",
+        "alam-cad/editing/fixture_v3_transport.py"
+      ],
+      "symbols": [
+        "Workflow.preview",
+        "Workflow.inspect"
+      ],
+      "data": "native GetItems, fixture-matched edit receipts and isolated SQLite state",
+      "access": "separate fixed-fixture MCP harness, no user boards",
+      "evidence": [
+        "alam-cad/editing/test_fixture_v3_mcp.py"
+      ],
+      "missing": "No proof of arbitrary editor commands or full-board authorship."
+    },
+    {
+      "id": "workflow.session.goal",
+      "files": [
+        "alam-cad/agent_workflow/policy.py"
+      ],
+      "symbols": [
+        "Workflow.start",
+        "Workflow.apply",
+        "Workflow.reconcile",
+        "Workflow.verify_saved"
+      ],
+      "data": "intent, epoch, live revision, saved checkpoint digest and verification results",
+      "access": "internal trusted host protocol; no general production edit authority",
+      "evidence": [
+        "alam-cad/agent_workflow/test_policy.py",
+        "Astra-Handoff/SESSION-WORKFLOW-VERIFICATION.md"
+      ],
+      "missing": "27 policy/recovery tests use a fixture host. General native host integration remains gated."
+    },
+    {
+      "id": "qa.circuitdeck.native",
+      "files": [
+        "alam-cad/benchmarks/alam-four-layer/design.py",
+        "alam-cad/benchmarks/alam-four-layer/check.py",
+        "alam-cad/benchmarks/alam-four-layer/package_review.py"
+      ],
+      "symbols": [
+        "run_native"
+      ],
+      "data": "native schematic, copper, intended net membership, mesh-bearing assembly, drill and Gerber files",
+      "access": "native benchmark CLI on generated isolated project",
+      "evidence": [
+        "alam-cad/benchmarks/alam-four-layer/project/validation.json"
+      ],
+      "missing": "Not physical fabrication, manufacturer acceptance or live interactive design creation."
+    },
+    {
+      "id": "exports.strict-models-and-extents",
+      "files": [
+        "common/jobs/job_export_pcb_3d.cpp",
+        "pcbnew/exporters/step/exporter_step.cpp",
+        "pcbnew/render_job_raster.h",
+        "pcbnew/pcbnew_jobs_handler.cpp"
+      ],
+      "symbols": [
+        "JOB_EXPORT_PCB_3D"
+      ],
+      "data": "3D job settings, active/exported model set and viewport dimensions",
+      "access": "source-stage CLI/jobset, opt-in missing-model refusal; preserve ordinary best effort",
+      "evidence": [
+        "qa/tests/common/test_job_export_pcb_3d.cpp",
+        "Astra-Handoff/Windows-Cloud/Release-V2/ci/Product-V2.py"
+      ],
+      "missing": "Installed V1 retains earlier behavior; exact V2 binary must pass native export regression."
+    }
+  ]
+}

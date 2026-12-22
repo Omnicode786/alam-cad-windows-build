@@ -18,6 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <alam_cad_branding.h>
 #include <boost/version.hpp>
 #include <wx/aboutdlg.h>
 #include <wx/arrimpl.cpp>
@@ -1015,7 +1016,7 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
     aInfo.SetAppIcon( aParent->GetIcon() );
 
     /* Set title */
-    aInfo.SetAppName( Pgm().App().GetAppName() );
+    aInfo.SetAppName( ALAM_CAD::DisplayName() );
 
     /* KiCad build version */
     wxString version;
@@ -1066,7 +1067,7 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
                 << wxT( "</u></b>" ); // bold & underlined font for caption
 
     description << wxT( "<p>" )
-                << _( "The KiCad EDA Suite is a set of open source applications for the "
+                << _( "ALAM CAD is an independent open-source application based on KiCad for the "
                       "creation of electronic schematics and printed circuit boards." )
                 << wxT( "</p>" );
 
@@ -1074,7 +1075,7 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
 
     /* websites */
     description << wxT( "<p><b><u>" )
-                << _( "KiCad on the web" )
+                << _( "Upstream KiCad resources" )
                 << wxT( "</u></b>" ); // bold & underlined font for caption
 
     // bullet-ed list with some http links

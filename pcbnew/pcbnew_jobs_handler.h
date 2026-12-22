@@ -117,7 +117,7 @@ private:
     BOARD* getBoard( const wxString& aPath = wxEmptyString );
     bool fillAllZones( TOOL_MANAGER* aToolManager );
     bool refillFabZones( const JOB_EXPORT_PCB_FAB& aJob, BOARD* aBoard );
-    LSEQ convertLayerArg( wxString& aLayerString, BOARD* aBoard ) const;
+    LSEQ convertLayerArg( wxString& aLayerString, BOARD* aBoard, bool* aValid = nullptr ) const;
 
     /// @return a CLI exit code
     int preparePlotLayers( JOB_EXPORT_PCB_PLOT* aJob, BOARD* aBoard, TOOL_MANAGER* aToolManager,

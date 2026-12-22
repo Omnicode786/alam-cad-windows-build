@@ -98,6 +98,7 @@ static std::vector<std::pair<const char*, bool*>> boolSettings( JOB_EXPORT_PCB_3
              { "include_unspecified", &p.m_IncludeUnspecified },
              { "include_dnp", &p.m_IncludeDNP },
              { "subst_models", &p.m_SubstModels },
+             { "fail_on_missing_models", &p.m_FailOnMissingModels },
              { "optimize_step", &p.m_OptimizeStep },
              { "cut_vias_in_body", &p.m_CutViasInBody },
              { "export_board_body", &p.m_ExportBoardBody },

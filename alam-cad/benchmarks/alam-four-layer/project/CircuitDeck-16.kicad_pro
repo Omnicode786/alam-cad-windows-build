@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "filename": "CircuitDeck-16.kicad_pro",
+    "version": 3
+  },
+  "erc": {
+    "rule_severities": {
+      "single_global_label": "warning",
+      "four_way_junction": "warning",
+      "simulation_model_issue": "warning",
+      "footprint_filter": "warning"
+    }
+  },
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.2,
+        "min_copper_edge_clearance": 0.35,
+        "min_hole_clearance": 0.25,
+        "min_hole_to_hole": 0.28,
+        "min_track_width": 0.23,
+        "min_through_hole_diameter": 0.3,
+        "min_via_annular_width": 0.15,
+        "min_via_diameter": 0.65,
+        "min_text_height": 0.85,
+        "min_text_thickness": 0.13,
+        "min_silk_clearance": 0.12
+      },
+      "rule_severities": {
+        "missing_courtyard": "warning",
+        "track_not_centered_on_via": "warning",
+        "tuning_profile_track_geometries": "warning",
+        "footprint_filters_mismatch": "warning",
+        "footprint_type_mismatch": "warning"
+      }
+    }
+  }
+}

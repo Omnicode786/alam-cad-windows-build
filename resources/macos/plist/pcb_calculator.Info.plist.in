@@ -9,7 +9,7 @@
     <key>CFBundleIdentifier</key>              <string>org.kicad.pcb_calculator</string>
     <key>CFBundleInfoDictionaryVersion</key>   <string>6.0</string>
     <key>CFBundleLongVersionString</key>       <string>@KICAD_VERSION_FULL@</string>
-    <key>CFBundleName</key>                    <string>PCB Calculator</string>
+    <key>CFBundleName</key>                    <string>ALAM CAD PCB Calculator</string>
     <key>CFBundlePackageType</key>             <string>APPL</string>
     <key>CFBundleShortVersionString</key>      <string>@KICAD_VERSION@</string>
     <key>CFBundleSignature</key>               <string>????</string>

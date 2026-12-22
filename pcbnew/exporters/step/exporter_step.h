@@ -77,6 +77,7 @@ private:
     bool netFilterMatches( const wxString& netname ) const;
 
     EXPORTER_STEP_PARAMS m_params;
+    unsigned int         m_missingModels = 0;
     std::unique_ptr<FILENAME_RESOLVER> m_resolver;
 
 private:

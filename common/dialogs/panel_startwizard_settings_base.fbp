@@ -395,7 +395,7 @@
                 <property name="gripper">0</property>
                 <property name="hidden">1</property>
                 <property name="id">wxID_ANY</property>
-                <property name="label">The selected path does not contain valid KiCad settings!</property>
+                <property name="label">The selected path does not contain valid ALAM CAD or compatible KiCad settings.</property>
                 <property name="markup">0</property>
                 <property name="max_size"></property>
                 <property name="maximize_button">0</property>

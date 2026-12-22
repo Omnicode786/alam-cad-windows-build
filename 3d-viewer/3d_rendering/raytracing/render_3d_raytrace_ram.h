@@ -39,6 +39,12 @@ public:
     uint8_t* GetBuffer();
     wxSize   GetRealBufferSize();
 
+    // Call before the final still-image redraw using the crop's origin in camera coordinates.
+    void SetExportBackgroundRows( int aOrigin, int aHeight )
+    {
+        m_backgroundRows = { aOrigin, aHeight };
+    }
+
     void SetCurWindowSize( const wxSize& aSize ) override;
     bool Redraw( bool aIsMoving ) override;
 

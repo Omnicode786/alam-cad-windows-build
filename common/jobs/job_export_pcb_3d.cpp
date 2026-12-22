@@ -129,6 +129,8 @@ JOB_EXPORT_PCB_3D::JOB_EXPORT_PCB_3D() :
                                                 m_3dparams.m_IncludeDNP ) );
     m_params.emplace_back( new JOB_PARAM<bool>( "subst_models", &m_3dparams.m_SubstModels,
                                                 m_3dparams.m_SubstModels ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "fail_on_missing_models", &m_3dparams.m_FailOnMissingModels,
+                                                m_3dparams.m_FailOnMissingModels ) );
     m_params.emplace_back( new JOB_PARAM<bool>( "optimize_step", &m_3dparams.m_OptimizeStep,
                                                 m_3dparams.m_OptimizeStep ) );
     m_params.emplace_back( new JOB_PARAM<bool>( "has_user_origin", &m_hasUserOrigin,

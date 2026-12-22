@@ -688,3 +688,90 @@ message InteractiveMoveItems
 
   repeated kiapi.common.types.KIID items = 2;
 }
+
+/** Experimental ALAM QA only: these declarations do not imply enabled runtime handlers. */
+message PreviewSilkTextMoveV2
+{
+  kiapi.common.types.DocumentSpecifier board = 1;
+  kiapi.common.types.KIID item = 2;
+  kiapi.common.types.Vector2 destination = 3;  // Absolute integer nanometres.
+}
+
+message ApplySilkTextMoveV2
+{
+  // No caller-controlled mutation payload on apply. Native GUI confirmation is required.
+  string proposal_id = 1;
+}
+
+enum SilkTextMoveStatusV2
+{
+  STM_V2_UNSPECIFIED = 0;
+  STM_V2_PREVIEW = 1;
+  STM_V2_COMMITTED = 2;
+  STM_V2_NOT_ENROLLED = 3;
+  STM_V2_BUSY = 4;
+  STM_V2_UNSUPPORTED = 5;
+  STM_V2_STALE = 6;
+  STM_V2_UNKNOWN_OR_CONSUMED = 7;
+  STM_V2_CANCELLED = 8;
+  STM_V2_RECONCILE = 9; // Not safe to retry automatically.
+  STM_V2_ROLLED_BACK = 10; // Staged edit failed; native restoration was read back.
+}
+
+message SilkTextMoveResultV2
+{
+  SilkTextMoveStatusV2 status = 1;
+  string proposal_id = 2;
+  kiapi.common.types.KIID item = 3;
+  kiapi.common.types.Vector2 before = 4;
+  kiapi.common.types.Vector2 destination = 5;
+  uint64 observed_revision = 6; // This editor frame only; zero is invalid.
+}
+
+/** ALAM placement rehearsal: enrol a single board+footprint in the operator's editor process.
+ * Native IPC, not text-file import. All runtime handlers are off in normal builds. */
+message InspectReviewFootprintV3 {
+  kiapi.common.types.DocumentSpecifier board = 1;
+  kiapi.common.types.KIID item = 2;
+}
+enum ReviewFootprintTurnV3 {
+  RFT_V3_UNSPECIFIED = 0;
+  RFT_V3_PLUS_90 = 1;   // Native board degrees, about the existing anchor.
+  RFT_V3_MINUS_90 = 2;
+}
+message PreviewReviewFootprintStepV3 {
+  kiapi.common.types.DocumentSpecifier board = 1;
+  kiapi.common.types.KIID item = 2;
+  uint64 expected_revision = 3; // Mandatory nonzero revision returned by native inspect.
+  oneof step {
+    kiapi.common.types.Vector2 destination = 4; // Move only, integer nm.
+    ReviewFootprintTurnV3 turn = 5;             // Rotate only, one quarter turn.
+  }
+}
+message ApplyReviewFootprintStepV3 { string proposal_id = 1; }
+enum ReviewFootprintStatusV3 {
+  RFP_V3_UNSPECIFIED = 0;
+  RFP_V3_INSPECTED = 1;
+  RFP_V3_PREVIEW = 2;
+  RFP_V3_COMMITTED = 3;
+  RFP_V3_NOT_ENROLLED = 4;
+  RFP_V3_BUSY = 5;
+  RFP_V3_UNSUPPORTED = 6;
+  RFP_V3_STALE = 7;
+  RFP_V3_UNKNOWN_OR_CONSUMED = 8;
+  RFP_V3_CANCELLED = 9;
+  RFP_V3_RECONCILE = 10; // Never auto-retry.
+  RFP_V3_ROLLED_BACK = 11;
+}
+message ReviewFootprintPoseV3 {
+  kiapi.common.types.Vector2 position = 1;
+  sint32 degrees = 2; // Only right-angle starting poses are supported.
+}
+message ReviewFootprintResultV3 {
+  ReviewFootprintStatusV3 status = 1;
+  string proposal_id = 2;
+  kiapi.common.types.KIID item = 3;
+  uint64 observed_revision = 4;
+  ReviewFootprintPoseV3 before = 5;
+  ReviewFootprintPoseV3 destination = 6;
+}

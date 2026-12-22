@@ -20,6 +20,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <alam_cad_branding.h>
 #include "tool/embed_tool.h"
 #include <diff_merge/fp_digest.h>
 #include <libraries/library_manager.h>
@@ -151,7 +152,7 @@ FOOTPRINT_EDIT_FRAME::FOOTPRINT_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
         m_silentFootprintTabClose( false )
 {
     m_showBorderAndTitleBlock = false;   // true to show the frame references
-    m_aboutTitle = _HKI( "KiCad Footprint Editor" );
+    m_aboutTitle = _HKI( "ALAM CAD Footprint Editor" );
 
     m_teamDigest.Bind( wxEVT_TIMER,
                        [this]( wxTimerEvent& )
@@ -2555,7 +2556,7 @@ void FOOTPRINT_EDIT_FRAME::OnModify()
 
 void FOOTPRINT_EDIT_FRAME::UpdateTitle()
 {
-    SetTitle( _( "Footprint Editor" ) );
+    SetTitle( ALAM_CAD::ToolTitle( _( "Footprint Editor" ) ) );
 }
 
 

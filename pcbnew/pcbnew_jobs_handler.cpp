@@ -122,6 +122,8 @@
 #include <pcb_track.h>
 #include <pgm_base.h>
 #include <3d_rendering/raytracing/render_3d_raytrace_ram.h>
+#include <3d_rendering/raytracing/raypacket.h>
+#include "render_job_raster.h"
 #include <3d_rendering/track_ball.h>
 #include <project_pcb.h>
 #include <pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>
@@ -706,8 +708,11 @@ BOARD* PCBNEW_JOBS_HANDLER::getBoard( const wxString& aPath )
 }
 
 
-LSEQ PCBNEW_JOBS_HANDLER::convertLayerArg( wxString& aLayerString, BOARD* aBoard ) const
+LSEQ PCBNEW_JOBS_HANDLER::convertLayerArg( wxString& aLayerString, BOARD* aBoard, bool* aValid ) const
 {
+    if( aValid )
+        *aValid = true;
+
     std::map<wxString, LSET> layerUserMasks;
     std::map<wxString, LSET> layerMasks;
     std::map<wxString, LSET> layerGuiMasks;
@@ -752,7 +757,7 @@ LSEQ PCBNEW_JOBS_HANDLER::convertLayerArg( wxString& aLayerString, BOARD* aBoard
 
     if( !aLayerString.IsEmpty() )
     {
-        wxStringTokenizer layerTokens( aLayerString, "," );
+        wxStringTokenizer layerTokens( aLayerString, ",", aValid ? wxTOKEN_RET_EMPTY_ALL : wxTOKEN_DEFAULT );
 
         while( layerTokens.HasMoreTokens() )
         {
@@ -765,7 +770,12 @@ LSEQ PCBNEW_JOBS_HANDLER::convertLayerArg( wxString& aLayerString, BOARD* aBoard
             else if( layerGuiMasks.count( token ) )
                 pushLayers( layerGuiMasks.at( token ) );
             else
+            {
+                if( aValid )
+                    *aValid = false;
+
                 m_reporter->Report( wxString::Format( _( "Invalid layer name '%s'\n" ), token ) );
+            }
         }
     }
 
@@ -1256,6 +1266,36 @@ int PCBNEW_JOBS_HANDLER::JobExportStep( JOB* aJob )
 }
 
 
+namespace
+{
+// The final render needs the original output frustum and rays beyond its edges for complete
+// ray packets. Extend only the ray lookup grid, after all camera transforms are finalized.
+// The desktop viewer and its interactive camera never use this camera.
+class EXPORT_RASTER_CAMERA : public TRACK_BALL
+{
+public:
+    using TRACK_BALL::TRACK_BALL;
+
+    void ExtendRayGrid( const wxSize& aPhysical, const wxSize& aStored, const wxSize& aOutput )
+    {
+        const int x0 = PCB_RENDER_RASTER::CameraOrigin( aPhysical.x, aStored.x, aOutput.x );
+        const int y0 = PCB_RENDER_RASTER::CameraOrigin( aPhysical.y, aStored.y, aOutput.y );
+        m_windowSize = SFVEC2I( aPhysical.x, aPhysical.y );
+        m_scr_nX.resize( aPhysical.x + 1 );
+        m_scr_nY.resize( aPhysical.y + 1 );
+
+        for( int x = 0; x <= aPhysical.x; ++x )
+            m_scr_nX[x] = PCB_RENDER_RASTER::SampleNdc( x, x0, aOutput.x );
+
+        for( int y = 0; y <= aPhysical.y; ++y )
+            m_scr_nY[y] = PCB_RENDER_RASTER::SampleNdc( y, y0, aOutput.y );
+
+        updateFrustum(); // Keep the requested projection; refresh integer and fractional ray caches.
+    }
+};
+}
+
+
 int PCBNEW_JOBS_HANDLER::JobExportRender( JOB* aJob )
 {
     JOB_PCB_RENDER* aRenderJob = dynamic_cast<JOB_PCB_RENDER*>( aJob );
@@ -1265,7 +1305,7 @@ int PCBNEW_JOBS_HANDLER::JobExportRender( JOB* aJob )
 
     // Reject width and height being invalid
     // Final bit of sanity because this can blow things up
-    if( aRenderJob->m_width <= 0 || aRenderJob->m_height <= 0 )
+    if( !PCB_RENDER_RASTER::CanRender( aRenderJob->m_width, aRenderJob->m_height, RAYPACKET_DIM ) )
     {
         m_reporter->Report( _( "Invalid image dimensions" ), RPT_SEVERITY_ERROR );
         return CLI::EXIT_CODES::ERR_ARGS;
@@ -1443,14 +1483,16 @@ int PCBNEW_JOBS_HANDLER::JobExportRender( JOB* aJob )
 
     PROJECTION_TYPE projection = aRenderJob->m_perspective ? PROJECTION_TYPE::PERSPECTIVE : PROJECTION_TYPE::ORTHO;
 
-    wxSize     windowSize( aRenderJob->m_width, aRenderJob->m_height );
-    TRACK_BALL camera( 2 * RANGE_SCALE_3D );
+    const wxSize windowSize( aRenderJob->m_width, aRenderJob->m_height );
+    const int guard = PCB_RENDER_RASTER::Guard( RAYPACKET_DIM );
+    const wxSize physical( windowSize.x + guard, windowSize.y + guard );
+    EXPORT_RASTER_CAMERA camera( 2 * RANGE_SCALE_3D );
 
     camera.SetProjection( projection );
-    camera.SetCurWindowSize( windowSize );
+    camera.SetCurWindowSize( physical );
 
     RENDER_3D_RAYTRACE_RAM raytrace( boardAdapter, camera );
-    raytrace.SetCurWindowSize( windowSize );
+    raytrace.SetCurWindowSize( physical );
 
     std::shared_ptr<REPORTER> reporter( m_reporter, []( REPORTER* ) {} );
     raytrace.SetReporters( reporter, reporter );
@@ -1461,6 +1503,12 @@ int PCBNEW_JOBS_HANDLER::JobExportRender( JOB* aJob )
         {
             const float cmTo3D = boardAdapter.BiuTo3dUnits() * pcbIUScale.mmToIU( 10.0 );
 
+            const wxSize stored = raytrace.GetRealBufferSize();
+
+            if( stored.x < windowSize.x || stored.y < windowSize.y )
+                return CLI::EXIT_CODES::ERR_UNKNOWN;
+
+            camera.SetCurWindowSize( windowSize );
             // First redraw resets lookat point to the board center, so set up the camera here
             camera.ViewCommand_T1( s_viewCmdMap[aRenderJob->m_side] );
 
@@ -1478,48 +1526,53 @@ int PCBNEW_JOBS_HANDLER::JobExportRender( JOB* aJob )
 
             camera.Interpolate( 1.0f );
             camera.SetT0_and_T1_current_T();
+            camera.ExtendRayGrid( physical, stored, windowSize );
+            raytrace.SetExportBackgroundRows( PCB_RENDER_RASTER::CameraOrigin( physical.y, stored.y,
+                                                                               windowSize.y ),
+                                              windowSize.y );
             camera.ParametersChanged();
         }
     }
 
-    uint8_t* rgbaBuffer = raytrace.GetBuffer();
-    wxSize   realSize = raytrace.GetRealBufferSize();
-    bool     success = !!rgbaBuffer;
+    const uint8_t* rgba = raytrace.GetBuffer();
+    const wxSize   stored = raytrace.GetRealBufferSize();
+    bool           success = false;
 
-    if( rgbaBuffer )
+    if( rgba && stored.x >= windowSize.x && stored.y >= windowSize.y )
     {
-        const unsigned int wxh = realSize.x * realSize.y;
+        wxImage image( windowSize, false );
 
-        unsigned char* rgbBuffer = (unsigned char*) malloc( wxh * 3 );
-        unsigned char* alphaBuffer = (unsigned char*) malloc( wxh );
+        if( !image.IsOk() )
+            return CLI::EXIT_CODES::ERR_UNKNOWN;
 
-        unsigned char* rgbaPtr = rgbaBuffer;
-        unsigned char* rgbPtr = rgbBuffer;
-        unsigned char* alphaPtr = alphaBuffer;
+        image.InitAlpha();
 
-        for( int y = 0; y < realSize.y; y++ )
+        if( !image.HasAlpha() )
+            return CLI::EXIT_CODES::ERR_UNKNOWN;
+
+        const int x0 = PCB_RENDER_RASTER::CropStart( stored.x, windowSize.x );
+        const int y0 = PCB_RENDER_RASTER::CropStart( stored.y, windowSize.y );
+
+        for( int y = 0; y < windowSize.y; ++y )
         {
-            for( int x = 0; x < realSize.x; x++ )
-            {
-                rgbPtr[0] = rgbaPtr[0];
-                rgbPtr[1] = rgbaPtr[1];
-                rgbPtr[2] = rgbaPtr[2];
-                alphaPtr[0] = rgbaPtr[3];
+            const size_t srcRow = static_cast<size_t>( y + y0 ) * stored.x + x0;
+            const size_t dstRow = static_cast<size_t>( windowSize.y - 1 - y ) * windowSize.x;
+            const uint8_t* src = rgba + 4 * srcRow;
+            uint8_t* rgb = image.GetData() + 3 * dstRow;
+            uint8_t* alpha = image.GetAlpha() + dstRow;
 
-                rgbaPtr += 4;
-                rgbPtr += 3;
-                alphaPtr += 1;
+            for( int x = 0; x < windowSize.x; ++x )
+            {
+                *rgb++ = *src++;
+                *rgb++ = *src++;
+                *rgb++ = *src++;
+                *alpha++ = *src++;
             }
         }
 
-        wxImage image( realSize );
-        image.SetData( rgbBuffer );
-        image.SetAlpha( alphaBuffer );
-        image = image.Mirror( false );
-
         image.SetOption( wxIMAGE_OPTION_QUALITY, 90 );
-        image.SaveFile( outPath, aRenderJob->m_format == JOB_PCB_RENDER::FORMAT::PNG ? wxBITMAP_TYPE_PNG
-                                                                                     : wxBITMAP_TYPE_JPEG );
+        success = image.SaveFile( outPath, aRenderJob->m_format == JOB_PCB_RENDER::FORMAT::PNG
+                                                  ? wxBITMAP_TYPE_PNG : wxBITMAP_TYPE_JPEG );
     }
 
     if( success )
@@ -1846,6 +1899,28 @@ int PCBNEW_JOBS_HANDLER::JobExportGerbers( JOB* aJob )
     SCOPED_BOARD_VARIANT variantScope( *brd );
     variantScope.Select( aGerberJob->m_variant );
 
+    bool hasLayerListSpecified = false; // will be true if the user layer list is not empty
+
+    bool valid = true;
+
+    if( aGerberJob->m_argLayers && !aGerberJob->m_argLayers.value().empty() )
+    {
+        aGerberJob->m_plotLayerSequence = convertLayerArg( aGerberJob->m_argLayers.value(), brd, &valid );
+
+        if( !valid )
+            return CLI::EXIT_CODES::ERR_ARGS;
+
+        hasLayerListSpecified = true;
+    }
+
+    if( aGerberJob->m_argCommonLayers && !aGerberJob->m_argCommonLayers.value().empty() )
+    {
+        aGerberJob->m_plotOnAllLayersSequence = convertLayerArg( aGerberJob->m_argCommonLayers.value(), brd, &valid );
+
+        if( !valid )
+            return CLI::EXIT_CODES::ERR_ARGS;
+    }
+
     wxString outPath = resolveJobOutputPath( aJob, brd, &aGerberJob->m_drawingSheet );
 
     if( !PATHS::EnsurePathExists( outPath, false ) )
@@ -1859,19 +1934,21 @@ int PCBNEW_JOBS_HANDLER::JobExportGerbers( JOB* aJob )
     if( aGerberJob->m_checkZonesBeforePlot && !fillAllZones( toolManager ) )
         return CLI::EXIT_CODES::ERR_UNKNOWN;
 
-    bool hasLayerListSpecified = false; // will be true if the user layer list is not empty
-
-    if( aGerberJob->m_argLayers && !aGerberJob->m_argLayers.value().empty() )
-    {
-        aGerberJob->m_plotLayerSequence = convertLayerArg( aGerberJob->m_argLayers.value(), brd );
-        hasLayerListSpecified = true;
-    }
-
-    if( aGerberJob->m_argCommonLayers && !aGerberJob->m_argCommonLayers.value().empty() )
-        aGerberJob->m_plotOnAllLayersSequence = convertLayerArg( aGerberJob->m_argCommonLayers.value(), brd );
-
     PCB_PLOT_PARAMS       boardPlotOptions = brd->GetPlotOptions();
-    GERBER_JOBFILE_WRITER jobfile_writer( brd );
+    GERBER_JOBFILE_WRITER jobfile_writer( brd, m_reporter );
+    wxFileName jobFile( brd->GetFileName() );
+
+    if( aGerberJob->m_createJobsFile )
+    {
+        PCB_PLOTTER::BuildPlotFileName( &jobFile, outPath, wxT( "job" ), FILEEXT::GerberJobFileExtension );
+
+        if( wxDirExists( jobFile.GetFullPath() ) )
+        {
+            m_reporter->Report( wxString::Format( _( "Cannot write job file '%s': it is a directory." ),
+                                                 jobFile.GetFullPath() ), RPT_SEVERITY_ERROR );
+            return CLI::EXIT_CODES::ERR_INVALID_OUTPUT_CONFLICT;
+        }
+    }
 
     wxString fileExt;
 
@@ -1980,14 +2057,12 @@ int PCBNEW_JOBS_HANDLER::JobExportGerbers( JOB* aJob )
         delete plotter;
     }
 
-    if( aGerberJob->m_createJobsFile )
+    if( aGerberJob->m_createJobsFile && exitCode == CLI::EXIT_CODES::OK )
     {
-        wxFileName fn( brd->GetFileName() );
+        if( !jobfile_writer.CreateJobFile( jobFile.GetFullPath() ) )
+            return CLI::EXIT_CODES::ERR_INVALID_OUTPUT_CONFLICT;
 
-        // Build gerber job file from basename
-        PCB_PLOTTER::BuildPlotFileName( &fn, outPath, wxT( "job" ), FILEEXT::GerberJobFileExtension );
-        jobfile_writer.CreateJobFile( fn.GetFullPath() );
-        aJob->AddOutput( fn.GetFullPath() );
+        aJob->AddOutput( jobFile.GetFullPath() );
     }
 
     return exitCode;
@@ -2302,14 +2377,25 @@ int PCBNEW_JOBS_HANDLER::JobExportGerber( JOB* aJob )
 
     bool hasLayerListSpecified = false; // will be true if the user layer list is not empty
 
+    bool valid = true;
+
     if( aGerberJob->m_argLayers && !aGerberJob->m_argLayers.value().empty() )
     {
-        aGerberJob->m_plotLayerSequence = convertLayerArg( aGerberJob->m_argLayers.value(), brd );
+        aGerberJob->m_plotLayerSequence = convertLayerArg( aGerberJob->m_argLayers.value(), brd, &valid );
+
+        if( !valid )
+            return CLI::EXIT_CODES::ERR_ARGS;
+
         hasLayerListSpecified = true;
     }
 
     if( aGerberJob->m_argCommonLayers && !aGerberJob->m_argCommonLayers.value().empty() )
-        aGerberJob->m_plotOnAllLayersSequence = convertLayerArg( aGerberJob->m_argCommonLayers.value(), brd );
+    {
+        aGerberJob->m_plotOnAllLayersSequence = convertLayerArg( aGerberJob->m_argCommonLayers.value(), brd, &valid );
+
+        if( !valid )
+            return CLI::EXIT_CODES::ERR_ARGS;
+    }
 
     if( aGerberJob->m_plotLayerSequence.empty() && !hasLayerListSpecified && aGerberJob->m_plotAllCopperLayers )
         aGerberJob->m_plotLayerSequence = brd->GetEnabledLayers().SeqStackupForPlotting();

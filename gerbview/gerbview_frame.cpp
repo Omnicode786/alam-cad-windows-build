@@ -18,6 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <alam_cad_branding.h>
 #include <kiface_base.h>
 #include <settings/color_settings.h>
 #include <base_units.h>
@@ -94,7 +95,7 @@ GERBVIEW_FRAME::GERBVIEW_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_netText = nullptr;
     m_apertText = nullptr;
     m_dcodeText = nullptr;
-    m_aboutTitle = _HKI( "KiCad Gerber Viewer" );
+    m_aboutTitle = _HKI( "ALAM CAD Gerber Viewer" );
 
     SHAPE_POLY_SET dummy;   // A ugly trick to force the linker to include
                             // some methods in code and avoid link errors
@@ -692,7 +693,7 @@ void GERBVIEW_FRAME::updateTitle()
     // Display the gerber filename
     if( gerber == nullptr )
     {
-        SetTitle( _("Gerber Viewer") );
+        SetTitle( ALAM_CAD::ToolTitle( _("Gerber Viewer") ) );
 
         SetStatusText( wxEmptyString, 0 );
         return;
@@ -706,7 +707,7 @@ void GERBVIEW_FRAME::updateTitle()
     if( gerber->m_IsX2_file )
         title += wxS( " " ) + _( "(with X2 attributes)" );
 
-    title += wxT( " \u2014 " ) + _( "Gerber Viewer" );
+    title += wxT( " \u2014 " ) + ALAM_CAD::ToolTitle( _( "Gerber Viewer" ) );
     SetTitle( title );
 
     // Display Image Name and Layer Name (from the current gerber data):

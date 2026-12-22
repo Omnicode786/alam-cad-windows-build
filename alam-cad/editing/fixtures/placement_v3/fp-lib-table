@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "ALAM_QA")(type "KiCad")(uri "${KIPRJMOD}/ALAM_QA.pretty")(options "")(descr "Standalone synthetic ALAM review marker"))
+)

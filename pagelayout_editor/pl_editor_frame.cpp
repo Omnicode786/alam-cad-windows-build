@@ -19,6 +19,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <alam_cad_branding.h>
 #include <kiface_base.h>
 #include <pgm_base.h>
 #include <bitmaps.h>
@@ -103,7 +104,7 @@ PL_EDITOR_FRAME::PL_EDITOR_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     m_showBorderAndTitleBlock   = true; // true for reference drawings.
     DS_DATA_MODEL::GetTheInstance().m_EditMode = true;
-    m_aboutTitle = _HKI( "KiCad Drawing Sheet Editor" );
+    m_aboutTitle = _HKI( "ALAM CAD Drawing Sheet Editor" );
 
     // Give an icon
     wxIcon icon;
@@ -579,7 +580,7 @@ void PL_EDITOR_FRAME::UpdateTitleAndInfo()
     else
         title += _( "[no drawing sheet loaded]" );
 
-    title += wxT( " \u2014 " ) + _( "Drawing Sheet Editor" ),
+    title += wxT( " \u2014 " ) + ALAM_CAD::ToolTitle( _( "Drawing Sheet Editor" ) ),
 
     SetTitle( title );
 }

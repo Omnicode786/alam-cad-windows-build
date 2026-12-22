@@ -210,7 +210,7 @@ def _child_env(scratch: Path, binary: Path) -> dict[str, str]:
 
 
 def _invoke(args: list[str], *, binary: Path, scratch: Path, report: Path,
-            seconds: float) -> tuple[int, str]:
+            seconds: float, max_report_bytes: int = _MAX_REPORT_BYTES) -> tuple[int, str]:
     log_path = scratch / "native.log"
     limit = time.monotonic() + seconds
     child_env = _child_env(scratch, binary)
@@ -223,7 +223,7 @@ def _invoke(args: list[str], *, binary: Path, scratch: Path, report: Path,
             try:
                 while True:
                     if log_path.stat().st_size > _MAX_LOG_BYTES or (
-                        report.exists() and report.stat().st_size > _MAX_REPORT_BYTES
+                          report.exists() and report.stat().st_size > max_report_bytes
                     ):
                         raise DiagnosticError("output_limit", "KiCad exceeded the output limit.")
                     remaining = limit - time.monotonic()

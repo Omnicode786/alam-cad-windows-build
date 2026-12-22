@@ -305,6 +305,9 @@ public:
      */
     void OnModify() override;
 
+    // GUI-thread-only edit generation. Zero means exhausted (fail closed).
+    unsigned long long AlamSilkEditGeneration() const { return m_alamSilkEditGeneration; }
+
     /**
      * Keep the selection and view in step with generated tables rebuilt outside a commit.
      */
@@ -930,6 +933,7 @@ private:
     // table to enable the same schematic scope limiting as the symbol fields table
     KIID_PATH         m_lastSchematicSheetPath;
 
+    unsigned long long m_alamSilkEditGeneration = 1;
     std::unique_ptr<API_HANDLER_PCB>    m_apiHandler;
     std::unique_ptr<API_HANDLER_COMMON> m_apiHandlerCommon;
     std::unique_ptr<API_HANDLER_LIBRARIES> m_apiLibrariesHandler;

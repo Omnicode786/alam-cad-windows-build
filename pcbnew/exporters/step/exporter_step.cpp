@@ -591,6 +591,7 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
             if( mainPath.empty() )
                 mainPath = fp_model.m_Filename;
 
+            ++m_missingModels;
             m_reporter->Report( wxString::Format( _( "Could not add 3D model for %s.\n"
                                                      "File not found: %s\n" ),
                                                   aFootprint->GetReference(), mainPath ),
@@ -652,9 +653,17 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
             {
                 hasdata = true;
             }
+            else
+            {
+                ++m_missingModels;
+                m_reporter->Report( wxString::Format( _( "Could not import 3D model '%s' for %s." ),
+                                                      mainPath, aFootprint->GetReference() ),
+                                    RPT_SEVERITY_WARNING );
+            }
         }
         catch( const Standard_Failure& e )
         {
+            ++m_missingModels;
             m_reporter->Report( wxString::Format( _( "Could not add 3D model for %s.\n"
                                                      "OpenCASCADE error: %s\n" ),
                                                   aFootprint->GetReference(),
@@ -1481,6 +1490,19 @@ bool EXPORTER_STEP::Export()
                                    "** Error building STEP board model. Export aborted. **\n" ),
                                 RPT_SEVERITY_ERROR );
             return false;
+        }
+
+        if( m_missingModels )
+        {
+            if( m_params.m_FailOnMissingModels )
+            {
+                m_reporter->Report( wxString::Format( _( "%u component model(s) unavailable; no assembly written." ),
+                                                       m_missingModels ), RPT_SEVERITY_ERROR );
+                return false;
+            }
+
+            m_reporter->Report( wxString::Format( _( "Exporting an incomplete assembly: %u component model(s) unavailable." ),
+                                                   m_missingModels ), RPT_SEVERITY_WARNING );
         }
 
         m_reporter->Report( wxString::Format( wxT( "Writing %s file.\n" ), m_params.GetFormatName() ),

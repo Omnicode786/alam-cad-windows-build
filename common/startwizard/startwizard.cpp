@@ -53,6 +53,7 @@ public:
         m_mainSizer = new wxBoxSizer( wxVERTICAL );
 
         wxStaticText* pageTitle = new wxStaticText( m_scrolledWindow, -1, aPageTitle );
+        pageTitle->SetForegroundColour( ALAM_CAD::AccentOn( GetBackgroundColour() ) );
         pageTitle->SetFont(
                 wxFont( 14, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD ) );
         m_mainSizer->Add( pageTitle, 0, wxALIGN_CENTRE | wxALL, 5 );
@@ -97,6 +98,7 @@ public:
         wxStaticText* pageTitle = new wxStaticText(
                 this, -1, wxString::Format( _( "Welcome to %s %s" ), ALAM_CAD::DisplayName(),
                                             GetMajorMinorVersion() ) );
+        pageTitle->SetForegroundColour( ALAM_CAD::AccentOn( GetBackgroundColour() ) );
         pageTitle->SetFont(
                 wxFont( 14, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD ) );
         m_mainSizer->Add( pageTitle, 0, wxALIGN_CENTRE | wxALL, 5 );

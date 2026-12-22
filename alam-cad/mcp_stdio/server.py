@@ -137,7 +137,7 @@ def load_engineering():
 
 
 def create_server(adapter=None, diagnostics=None, project_ids=(), engine_status="not_configured", memory=None,
-                  engineering=None):
+                  engineering=None, model_root=None):
     descriptions = {
         INFO: "Return ALAM CAD adapter version, stdio transport and local diagnostic availability.",
         CATALOG: "List available read-only tools and operator-approved saved project IDs only.",
@@ -231,7 +231,7 @@ def create_server(adapter=None, diagnostics=None, project_ids=(), engine_status=
         try:
             if extra:
                 result = await anyio.to_thread.run_sync(
-                    engineering.execute, adapter, diagnostics, name, args, abandon_on_cancel=False
+                    engineering.execute, adapter, diagnostics, name, args, model_root, abandon_on_cancel=False
                 )
                 return tool_result({"ok": True, "source_kind": "saved_snapshot", "result": result})
             # Continue waiting on an in-flight bounded native check if the tool call is cancelled.
@@ -276,6 +276,9 @@ def main() -> int:
     parser.add_argument("--engineering", action="store_true",
                         help="Opt in to reads of saved design contents (BOM, positions, diagnostic queries) for "
                         "ALL projects in --settings. Use a dedicated allowlist of trusted, self-contained fixtures.")
+    parser.add_argument("--models-root", type=Path, metavar="ABSOLUTE_LOCAL_DIR",
+                        help="Optional ordinary local .3dshapes library root, for exact file-presence checks only;"
+                        " requires --engineering. No global/user paths or model files are opened by the audit.")
     args = parser.parse_args()
     memory = None
     if args.memory_settings is not None:
@@ -305,6 +308,10 @@ def main() -> int:
             state = error.code
             print(f"ALAM CAD: diagnostics disabled ({state}).", file=sys.stderr)
     engineering = None
+    model_root = None
+    if args.models_root is not None and not args.engineering:
+        print("ALAM CAD: model library enrollment requires --engineering.", file=sys.stderr)
+        return 2
     if args.engineering:
         if diagnostics is None:
             print("ALAM CAD: engineering inspection requires a valid, explicitly enrolled snapshot manifest.",
@@ -312,10 +319,12 @@ def main() -> int:
             return 2
         try:
             engineering = load_engineering()
-        except (ImportError, OSError):
-            print("ALAM CAD: engineering inspection tools unavailable.", file=sys.stderr)
+            if args.models_root is not None:
+                model_root = engineering.models.trusted_root(args.models_root)
+        except (ImportError, OSError, ValueError):
+            print("ALAM CAD: engineering inspection tools or local model library unavailable.", file=sys.stderr)
             return 2
-    anyio.run(run_stdio, create_server(adapter, diagnostics, ids, state, memory, engineering))
+    anyio.run(run_stdio, create_server(adapter, diagnostics, ids, state, memory, engineering, model_root))
     return 0
 
 

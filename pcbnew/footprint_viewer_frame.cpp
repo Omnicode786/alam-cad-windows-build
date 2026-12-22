@@ -19,6 +19,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <alam_cad_branding.h>
 #include <3d_viewer/eda_3d_viewer_frame.h>
 #include <bitmaps.h>
 #include <board_commit.h>
@@ -104,7 +105,7 @@ FOOTPRINT_VIEWER_FRAME::FOOTPRINT_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent
                     FOOTPRINT_VIEWER_FRAME_NAME ),
    m_comp( LIB_ID(), wxEmptyString, wxEmptyString, KIID_PATH(), {} )
 {
-    m_aboutTitle = _HKI( "KiCad Footprint Library Browser" );
+    m_aboutTitle = _HKI( "ALAM CAD Footprint Library Browser" );
 
     // Force the items to always snap
     m_magneticItems.pads     = MAGNETIC_OPTIONS::CAPTURE_ALWAYS;
@@ -998,7 +999,7 @@ void FOOTPRINT_VIEWER_FRAME::UpdateTitle()
         title = _( "[no library selected]" );
     }
 
-    title += wxT( " \u2014 " ) + _( "Footprint Library Browser" );
+    title += wxT( " \u2014 " ) + ALAM_CAD::ToolTitle( _( "Footprint Library Browser" ) );
 
     SetTitle( title );
 }

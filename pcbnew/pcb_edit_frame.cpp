@@ -20,6 +20,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <alam_cad_branding.h>
 #include <algorithm>
 #include <type_traits>
 #include <unordered_map>
@@ -41,6 +42,7 @@
 #include <settings/color_settings.h>
 #include <pgm_base.h>
 #include <pcb_edit_frame.h>
+#include "../alam-cad/editing/silk_fence_v2.h"
 #include <3d_viewer/eda_3d_viewer_frame.h>
 #include <api/api_handler_common.h>
 #include <api/api_handler_libraries.h>
@@ -216,7 +218,7 @@ END_EVENT_TABLE()
 
 
 PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
-        PCB_BASE_EDIT_FRAME( aKiway, aParent, FRAME_PCB_EDITOR, _( "PCB Editor" ), wxDefaultPosition, wxDefaultSize,
+        PCB_BASE_EDIT_FRAME( aKiway, aParent, FRAME_PCB_EDITOR, ALAM_CAD::ToolTitle( _( "PCB Editor" ) ), wxDefaultPosition, wxDefaultSize,
                              KICAD_DEFAULT_DRAWFRAME_STYLE, PCB_EDIT_FRAME_NAME ),
         m_exportNetlistAction( nullptr ),
         m_findDialog( nullptr ),
@@ -250,7 +252,7 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     // assume dirty
     m_ZoneFillsDirty = true;
 
-    m_aboutTitle = _HKI( "KiCad PCB Editor" );
+    m_aboutTitle = _HKI( "ALAM CAD PCB Editor" );
 
     // Must be created before the menus are created.
     if( ADVANCED_CFG::GetCfg().m_ShowPcbnewExportNetlist )
@@ -893,6 +895,7 @@ void PCB_EDIT_FRAME::detachTextVarTracker()
 
 void PCB_EDIT_FRAME::SetBoard( BOARD* aBoard, bool aBuildConnectivity, PROGRESS_REPORTER* aReporter )
 {
+    ALAM_CAD::EDITING::AdvanceSilkFence( m_alamSilkEditGeneration );
     // PCB_BASE_FRAME::SetBoard() deletes m_pcb; detach tracker consumers first.
     if( m_pcb )
     {
@@ -2490,6 +2493,7 @@ bool PCB_EDIT_FRAME::HandleApiRequest( const std::string& aRequest, std::string&
 
 void PCB_EDIT_FRAME::OnModify()
 {
+    ALAM_CAD::EDITING::AdvanceSilkFence( m_alamSilkEditGeneration );
     PCB_BASE_FRAME::OnModify();
     Kiway().LocalHistory().NoteFileChange( GetBoard()->GetFileName() );
     m_ZoneFillsDirty = true;
@@ -2586,7 +2590,7 @@ void PCB_EDIT_FRAME::UpdateTitle()
     if( unsaved )
         title += wxS( " " ) + _( "[Unsaved]" );
 
-    title += wxT( " \u2014 " ) + _( "PCB Editor" );
+    title += wxT( " \u2014 " ) + ALAM_CAD::ToolTitle( _( "PCB Editor" ) );
 
     SetTitle( title );
 }
@@ -2777,7 +2781,7 @@ bool PCB_EDIT_FRAME::FetchNetlistFromSchematic( NETLIST& aNetlist, const wxStrin
     {
         DisplayErrorMessage( this, _( "Cannot update the PCB because PCB editor is opened in stand-alone mode. "
                                       "In order to create or update PCBs from schematics, you must launch the "
-                                      "KiCad project manager and create a project." ) );
+                                      "ALAM CAD project manager and create a project." ) );
         return false;       // Not in standalone mode
     }
 

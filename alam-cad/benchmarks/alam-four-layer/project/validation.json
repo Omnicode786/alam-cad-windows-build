@@ -1,0 +1,167 @@
+{
+  "design": "CircuitDeck-16",
+  "geometry": {
+    "new_design": "CircuitDeck-16",
+    "pcb_nets": 41,
+    "placed_footprints": 49,
+    "branding_text_kiid": "52e11a32-1722-59d9-b33a-9fc398d48831",
+    "hole_H1_kiid": "613acf87-56c6-584c-8445-6d80b3073102"
+  },
+  "native_cli_sha256": "6b90567c8fff38cb478b3d25da12799e18c2afbf5ff2d57a6b0a6b9b861ec3ed",
+  "calls": {
+    "version": {
+      "returncode": 0,
+      "seconds": 0.328
+    },
+    "netlist": {
+      "returncode": 0,
+      "seconds": 1.922
+    },
+    "erc": {
+      "returncode": 0,
+      "seconds": 1.422
+    },
+    "drc": {
+      "returncode": 0,
+      "seconds": 3.063
+    },
+    "fault-erc": {
+      "returncode": 5,
+      "seconds": 1.782
+    },
+    "fault-drc": {
+      "returncode": 5,
+      "seconds": 2.75
+    },
+    "saved-drc": {
+      "returncode": 0,
+      "seconds": 2.703
+    },
+    "gerbers": {
+      "returncode": 0,
+      "seconds": 0.64
+    },
+    "drill": {
+      "returncode": 0,
+      "seconds": 0.391
+    },
+    "bom": {
+      "returncode": 0,
+      "seconds": 0.5
+    },
+    "centroids": {
+      "returncode": 0,
+      "seconds": 0.39
+    },
+    "schematic-pdf": {
+      "returncode": 0,
+      "seconds": 0.766
+    },
+    "pcb-svg": {
+      "returncode": 0,
+      "seconds": 0.515
+    },
+    "full-glb": {
+      "returncode": 0,
+      "seconds": 2.61
+    }
+  },
+  "version": "11.0.0",
+  "connectivity_oracle": {
+    "intended_nets": 41,
+    "schematic_nets": 41,
+    "net_membership_differences": {}
+  },
+  "erc": {
+    "findings": {},
+    "ignored_checks": []
+  },
+  "drc": {
+    "findings": {},
+    "ignored_checks": []
+  },
+  "clean": true,
+  "seeded_witnesses": {
+    "pcb_underwidth_by_track_uuid": 1,
+    "erc_open_channel_label": 2,
+    "parity_input_net_conflict": 1
+  },
+  "manufacturing_plots": {
+    "copper_layers": 4,
+    "gerbers": [
+      "CircuitDeck-16-B_Cu.gbr",
+      "CircuitDeck-16-B_Mask.gbr",
+      "CircuitDeck-16-B_Paste.gbr",
+      "CircuitDeck-16-B_Silkscreen.gbr",
+      "CircuitDeck-16-Edge_Cuts.gbr",
+      "CircuitDeck-16-F_Cu.gbr",
+      "CircuitDeck-16-F_Mask.gbr",
+      "CircuitDeck-16-F_Paste.gbr",
+      "CircuitDeck-16-F_Silkscreen.gbr",
+      "CircuitDeck-16-In1_Cu.gbr",
+      "CircuitDeck-16-In2_Cu.gbr"
+    ],
+    "drills": [
+      "CircuitDeck-16-NPTH.drl",
+      "CircuitDeck-16-PTH.drl"
+    ],
+    "bom_parts": 45,
+    "bom_lines": 9,
+    "position_rows": 45
+  },
+  "assembly_3d": {
+    "required_model_instances": 45,
+    "present_named_instances": 45,
+    "named_references": [
+      "C101",
+      "C102",
+      "C103",
+      "C104",
+      "C105",
+      "C106",
+      "C107",
+      "C108",
+      "C11",
+      "C12",
+      "C201",
+      "C202",
+      "C203",
+      "C204",
+      "C205",
+      "C206",
+      "C207",
+      "C208",
+      "C21",
+      "C22",
+      "C50",
+      "C51",
+      "J1",
+      "J2",
+      "J3",
+      "R10",
+      "R101",
+      "R102",
+      "R103",
+      "R104",
+      "R105",
+      "R106",
+      "R107",
+      "R108",
+      "R20",
+      "R201",
+      "R202",
+      "R203",
+      "R204",
+      "R205",
+      "R206",
+      "R207",
+      "R208",
+      "U1",
+      "U2"
+    ],
+    "meshes": 47,
+    "nodes": 93,
+    "bytes": 1574880,
+    "four_mounting_holes_expect_no_component_model": true
+  }
+}

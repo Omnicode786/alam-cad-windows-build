@@ -1,0 +1,4 @@
+(version 1)
+(rule "Signal width floor" (constraint track_width (min 0.23mm)))
+(rule "Power and reference width floor" (condition "A.NetName == '3V3_IN' || A.NetName == 'VREF_EXT' || A.NetName == 'GND'") (constraint track_width (min 0.38mm)))
+

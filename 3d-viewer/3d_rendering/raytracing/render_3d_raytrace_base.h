@@ -29,6 +29,7 @@
 #include "material.h"
 #include <plugins/3dapi/c3dmodel.h>
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -199,6 +200,22 @@ protected:
 
     /// Serializes hover BVH use
     std::mutex m_hitTestMutex;
+
+    // Normally the viewport is the output. Still-image exports may crop a padded viewport.
+    struct BACKGROUND_ROWS
+    {
+        int origin = 0;
+        int height = 0;
+
+        constexpr float Factor( float aY, int aViewportHeight ) const
+        {
+            if( height <= 0 )
+                return aY / static_cast<float>( aViewportHeight );
+
+            return std::clamp( aY - origin, 0.0f, static_cast<float>( height - 1 ) )
+                    / static_cast<float>( height );
+        }
+    } m_backgroundRows;
 
     SFVEC4F m_backgroundColorTop;
     SFVEC4F m_backgroundColorBottom;

@@ -104,8 +104,8 @@ void MaybeShowModelPreviewSetupPrompt( wxWindow* aParent )
         return;
     }
 
-    wxMessageDialog dialog( aParent, _( "3D model previews require setup for this KiCad version." ),
-                            _( "3D Model Previews" ), wxYES_NO | wxICON_INFORMATION );
+    wxMessageDialog dialog( aParent, _( "Set up optional Windows File Explorer previews for this version of ALAM CAD? This does not install 3D models or change the in-app 3D Viewer." ),
+                            _( "ALAM CAD File Explorer Previews" ), wxYES_NO | wxICON_INFORMATION );
     dialog.SetYesNoLabels( _( "Set Up Previews" ), _( "Skip This Version" ) );
 
     if( dialog.ShowModal() != wxID_YES )

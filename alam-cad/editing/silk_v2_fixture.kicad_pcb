@@ -1,0 +1,13 @@
+(kicad_pcb (version 20221018) (generator pcbnew)
+  (general (thickness 1.6)) (paper "A4")
+  (layers (0 "F.Cu" signal) (31 "B.Cu" signal)
+    (36 "B.SilkS" user "B.Silkscreen") (37 "F.SilkS" user "F.Silkscreen")
+    (38 "B.Mask" user) (39 "F.Mask" user) (44 "Edge.Cuts" user))
+  (setup (pad_to_mask_clearance 0))
+  (net 0 "")
+  (gr_rect (start 100 100) (end 130 120) (layer "Edge.Cuts") (width 0.05) (fill none)
+    (tstamp d07ed24f-85f6-49d5-bd14-83f27d3bb07d))
+  (gr_text "ALAM QA" (at 110 110) (layer "F.SilkS") (tstamp 89bbdfe5-4ded-4d0a-a6c5-552c585a78ae)
+    (effects (font (size 1 1) (thickness 0.18))))
+)
+
