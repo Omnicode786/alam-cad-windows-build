@@ -38,7 +38,7 @@ inline wxColour AccentOn( const wxColour& aBackground )
     };
 
     if( !aBackground.IsOk() )
-        return wxNullColour; // retain the system text colour
+        return aBackground; // invalid colour: retain the system text colour
 
     const double bg = luminance( aBackground );
     const wxColour forest( 9, 98, 64 ), mint( 111, 234, 173 );
