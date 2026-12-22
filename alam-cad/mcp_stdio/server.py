@@ -126,7 +126,18 @@ def load_memory(path):
     return module, module.MemoryView(path)
 
 
-def create_server(adapter=None, diagnostics=None, project_ids=(), engine_status="not_configured", memory=None):
+def load_engineering():
+    source = Path(__file__).resolve().with_name("engineering.py")
+    spec = importlib.util.spec_from_file_location("alam_cad_engineering", source)
+    if spec is None or spec.loader is None:
+        raise ImportError("Missing engineering tools.")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def create_server(adapter=None, diagnostics=None, project_ids=(), engine_status="not_configured", memory=None,
+                  engineering=None):
     descriptions = {
         INFO: "Return ALAM CAD adapter version, stdio transport and local diagnostic availability.",
         CATALOG: "List available read-only tools and operator-approved saved project IDs only.",
@@ -136,6 +147,9 @@ def create_server(adapter=None, diagnostics=None, project_ids=(), engine_status=
         ),
     }
     schemas = {DIAGNOSTICS: CHECK_ARGUMENTS}
+    if engineering is not None:
+        descriptions.update(engineering.DESC)
+        schemas.update(engineering.SCHEMAS)
     if memory is not None:
         memory_module, memory_view = memory
         descriptions.update(memory_module.DESC)
@@ -145,6 +159,7 @@ def create_server(adapter=None, diagnostics=None, project_ids=(), engine_status=
             name=name,
             description=description,
             input_schema=schemas.get(name, NO_ARGUMENTS),
+            output_schema=engineering.OUTPUT_SCHEMAS.get(name) if engineering is not None else None,
             annotations=types.ToolAnnotations(
                 read_only_hint=True, destructive_hint=False, open_world_hint=False
             ),
@@ -175,6 +190,7 @@ def create_server(adapter=None, diagnostics=None, project_ids=(), engine_status=
                     "access": "read_only",
                     "diagnostics_status": engine_status,
                     "native_verified_at_startup": False,
+                    **({"engineering_schema_version": 1} if engineering is not None else {}),
                 })
             return tool_result({
                 "ok": True,
@@ -189,9 +205,12 @@ def create_server(adapter=None, diagnostics=None, project_ids=(), engine_status=
             })
         if memory is not None and name in memory_module.DESC:
             return memory_view.call(name, args, tool_result, failure)
-        if name != DIAGNOSTICS:
+        extra = engineering is not None and name in engineering.DESC
+        if name != DIAGNOSTICS and not extra:
             return failure("unknown_tool", "Unknown ALAM CAD tool.")
-        if (
+        if extra and not engineering.valid(name, args):
+            return failure("invalid_arguments", "Arguments do not match this saved-project query.")
+        if not extra and (
             set(args) != {"project_id", "check"}
             or not isinstance(args["project_id"], str)
             or not PROJECT_ID.fullmatch(args["project_id"])
@@ -210,6 +229,11 @@ def create_server(adapter=None, diagnostics=None, project_ids=(), engine_status=
             return failure("busy", "One diagnostic is already running; wait for it to finish.")
         running = True
         try:
+            if extra:
+                result = await anyio.to_thread.run_sync(
+                    engineering.execute, adapter, diagnostics, name, args, abandon_on_cancel=False
+                )
+                return tool_result({"ok": True, "source_kind": "saved_snapshot", "result": result})
             # Continue waiting on an in-flight bounded native check if the tool call is cancelled.
             # Releasing the single-run gate early would let concurrent subprocesses escape the bound.
             result = await anyio.to_thread.run_sync(
@@ -249,6 +273,9 @@ def main() -> int:
     )
     parser.add_argument("--memory-settings", type=Path, metavar="ABSOLUTE_LOCAL_JSON",
                         help="Explicit read-only enrollment of selected project memory records at one revision.")
+    parser.add_argument("--engineering", action="store_true",
+                        help="Opt in to reads of saved design contents (BOM, positions, diagnostic queries) for "
+                        "ALL projects in --settings. Use a dedicated allowlist of trusted, self-contained fixtures.")
     args = parser.parse_args()
     memory = None
     if args.memory_settings is not None:
@@ -277,10 +304,20 @@ def main() -> int:
         except adapter.DiagnosticError as error:
             state = error.code
             print(f"ALAM CAD: diagnostics disabled ({state}).", file=sys.stderr)
-    anyio.run(run_stdio, create_server(adapter, diagnostics, ids, state, memory))
+    engineering = None
+    if args.engineering:
+        if diagnostics is None:
+            print("ALAM CAD: engineering inspection requires a valid, explicitly enrolled snapshot manifest.",
+                  file=sys.stderr)
+            return 2
+        try:
+            engineering = load_engineering()
+        except (ImportError, OSError):
+            print("ALAM CAD: engineering inspection tools unavailable.", file=sys.stderr)
+            return 2
+    anyio.run(run_stdio, create_server(adapter, diagnostics, ids, state, memory, engineering))
     return 0
 
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

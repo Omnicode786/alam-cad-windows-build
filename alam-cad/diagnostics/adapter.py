@@ -12,6 +12,7 @@ import stat
 import subprocess
 import tempfile
 import time
+from contextlib import contextmanager
 from uuid import UUID
 from dataclasses import dataclass
 from enum import Enum
@@ -294,7 +295,7 @@ def _coverage(data: dict, check: Check) -> Coverage:
 
 
 def _decode_report(report: Path, check: Check, native_exit: int,
-                   log: str) -> tuple[str, int, bool | None, Coverage, tuple[Finding, ...]]:
+                   log: str, *, complete: bool = False) -> tuple[str, int, bool | None, Coverage, tuple[Finding, ...]]:
     try:
         info = report.lstat()
         if not stat.S_ISREG(info.st_mode) or getattr(info, "st_file_attributes", 0) & _REPARSE:
@@ -319,6 +320,8 @@ def _decode_report(report: Path, check: Check, native_exit: int,
     def append(rows: list[dict], category: str, sheet: str | None = None) -> None:
         nonlocal total
         total += len(rows)
+        if complete and total > 4096:
+            raise DiagnosticError("query_limit", "Complete diagnostic query exceeds 4096 findings.")
         for row in rows:
             severity = _text(row.get("severity"), 16)
             if severity not in {"error", "warning"}:
@@ -326,7 +329,7 @@ def _decode_report(report: Path, check: Check, native_exit: int,
             if row.get("excluded") is True:
                 raise DiagnosticError("invalid_report", "KiCad returned unrequested excluded findings.")
             items = _objects(row.get("items"))
-            if len(findings) < _MAX_FINDINGS:
+            if complete or len(findings) < _MAX_FINDINGS:
                 findings.append(Finding(
                     category, _text(row.get("type"), 100), severity,
                     _text(row.get("description"), 500), sheet,
@@ -379,7 +382,22 @@ class Diagnostics:
         self._snapshots = MappingProxyType({k: _normalize(v) for k, v in snapshots.items()})
         self._timeout_seconds = timeout_seconds
 
-    def run(self, project_id: str, check: Check) -> Result:
+    @contextmanager
+    def saved_copy(self, project_id: str, expected_revision: str | None = None):
+        """Provide only private copies of the explicitly enrolled members, including on rejection."""
+        if not isinstance(project_id, str) or not _ID.fullmatch(project_id) or project_id not in self._snapshots:
+            raise DiagnosticError("unknown_project", "Unknown or invalid snapshot ID.")
+        with tempfile.TemporaryDirectory(prefix="alam-cad-diag-") as temp:
+            scratch = Path(temp)
+            design = scratch / "snapshot"
+            snapshot = self._snapshots[project_id]
+            revision = _copy_snapshot(snapshot, design)
+            if expected_revision is not None and expected_revision != revision:
+                raise DiagnosticError("revision_mismatch", "The saved design revision has changed; restart the query.")
+            yield snapshot, scratch, design, revision
+
+    def run(self, project_id: str, check: Check, *, expected_revision: str | None = None,
+            complete: bool = False) -> Result:
         if not isinstance(project_id, str) or not _ID.fullmatch(project_id):
             raise DiagnosticError("unknown_project", "Unknown or invalid snapshot ID.")
         if project_id not in self._snapshots:
@@ -394,10 +412,7 @@ class Diagnostics:
         ):
             raise DiagnosticError("missing_input", "Snapshot is missing the required co-located design files.")
 
-        with tempfile.TemporaryDirectory(prefix="alam-cad-diag-") as temp:
-            scratch = Path(temp)
-            design = scratch / "snapshot"
-            revision = _copy_snapshot(snapshot, design)
+        with self.saved_copy(project_id, expected_revision) as (_, scratch, design, revision):
             report = scratch / "report.json"
             mode = ["sch", "erc"] if check is Check.ERC else ["pcb", "drc"]
             args = [str(self._binary), *mode, "--format", "json", "--units", "mm",
@@ -411,7 +426,7 @@ class Diagnostics:
             if code not in {0, 5}:
                 raise DiagnosticError("native_failure", "KiCad could not complete the diagnostic.",
                                       native_exit=code)
-            version, total, parity, coverage, findings = _decode_report(report, check, code, log)
+            version, total, parity, coverage, findings = _decode_report(report, check, code, log, complete=complete)
         outcome = Outcome.VIOLATIONS if total else Outcome.CLEAN
         if check is Check.PARITY and not parity:
             outcome = Outcome.PARITY_UNVERIFIED

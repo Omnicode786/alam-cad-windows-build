@@ -1,0 +1,41 @@
+# Install this file as .github/workflows/windows-smoke-retry.yml on main.
+name: Verify existing ALAM CAD candidate (software-rendered Windows)
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_standard_public:
+        type: boolean
+        description: Test the exact existing public artifact on a standard Windows runner, without building or publishing
+        required: true
+        default: false
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: alam-50994183715-smoke-only
+  cancel-in-progress: false
+jobs:
+  clean-windows:
+    if: >-
+      ${{ inputs.confirm_standard_public && github.event_name == 'workflow_dispatch'
+      && github.repository == 'Omnicode786/alam-cad-windows-build' && github.repository_id == '1506679932'
+      && github.repository_owner_id == '164224694' && github.actor == 'Omnicode786'
+      && github.triggering_actor == 'Omnicode786' && github.ref == 'refs/heads/main'
+      && github.event.repository.default_branch == 'main' && github.event.repository.private == false }}
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: ci/smoke-retry
+      - name: Verify exact run, artifact, outer and inner SHA-256
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B ci/smoke-retry/get_candidate.py --delivery "$env:RUNNER_TEMP/alam-retry-delivery"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Verify native CLI, MCP, journals, libraries and all four GUI gates
+        shell: pwsh
+        run: ./ci/smoke-retry/Smoke.ps1

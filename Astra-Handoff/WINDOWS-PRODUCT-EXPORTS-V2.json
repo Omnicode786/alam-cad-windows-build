@@ -1,0 +1,87 @@
+{
+  "checkpoint": "e32e91311edddf724db754602f2acd6a40c5ce9d",
+  "upstream": "1f667ac525d6b29f66e28f75daefec7ee619c571",
+  "binary_sha256": "6b90567c8fff38cb478b3d25da12799e18c2afbf5ff2d57a6b0a6b9b861ec3ed",
+  "tests": {
+    "gerber_layers_and_manifest": {
+      "status": "pass",
+      "detail": "3 X2 layers, manifest references, 35 x 22 mm closed outline"
+    },
+    "unicode_output_directory": {
+      "status": "pass",
+      "detail": "3 X2 layers, manifest references, 35 x 22 mm closed outline"
+    },
+    "excellon_default": {
+      "status": "pass",
+      "detail": "4 drill hits and complete nonvolatile command stream match golden"
+    },
+    "excellon_inches": {
+      "status": "pass",
+      "detail": "4 drill hits and complete nonvolatile command stream match golden"
+    },
+    "excellon_mirror": {
+      "status": "pass",
+      "detail": "4 drill hits and complete nonvolatile command stream match golden"
+    },
+    "schematic_netlist_golden": {
+      "status": "pass",
+      "detail": "9 components, 6 nets, 17 named pin memberships"
+    },
+    "schematic_bom_library_resolution": {
+      "status": "pass",
+      "detail": "all 9 components, values, footprint assignments; assigned library files present"
+    },
+    "bom_variant_default": {
+      "status": "pass",
+      "detail": "56 assembled references, all rows match golden"
+    },
+    "bom_variant_v1": {
+      "status": "pass",
+      "detail": "55 assembled references, all rows match golden"
+    },
+    "bom_variant_v2": {
+      "status": "pass",
+      "detail": "55 assembled references, all rows match golden"
+    },
+    "hierarchical_pdf": {
+      "status": "pass",
+      "detail": "3 PDF page objects and valid final xref for root plus two instances of one child sheet"
+    },
+    "hierarchical_svg": {
+      "status": "pass",
+      "detail": "3 well-formed named SVG pages, each with vector geometry"
+    },
+    "reject_missing_sheet_page": {
+      "status": "pass",
+      "detail": "nonexistent page rejected; exit 2, no output"
+    },
+    "reject_missing_schematic": {
+      "status": "pass",
+      "detail": "missing schematic rejected; exit 3, no output"
+    },
+    "reject_output_directory_is_regular_file": {
+      "status": "pass",
+      "detail": "existing regular output-path file preserved; nonzero exit 4"
+    },
+    "reject_missing_gerber_job_manifest": {
+      "status": "fail",
+      "detail": "exit 0, requested .gbrjob is not a regular file, 3 layer Gerbers written"
+    },
+    "reject_partial_invalid_layer_list": {
+      "status": "fail",
+      "detail": "exit 0, 1 partial layer Gerbers and 1 manifests written"
+    },
+    "reject_entire_invalid_layer_list": {
+      "status": "fail",
+      "detail": "exit 0, 0 partial layer Gerbers and 1 manifests written"
+    },
+    "reject_partial_invalid_common_layer_list": {
+      "status": "fail",
+      "detail": "exit 0, 2 partial layer Gerbers and 1 manifests written"
+    },
+    "preserve_all_fixture_files": {
+      "status": "pass",
+      "detail": "45 original files byte-identical; created sidecars: ['basic/basic_test.kicad_prl', 'hier/complex_hierarchy.kicad_prl', 'variants/variants.kicad_prl']"
+    }
+  }
+}

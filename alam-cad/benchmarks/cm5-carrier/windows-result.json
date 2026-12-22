@@ -1,0 +1,532 @@
+{
+  "schema": 1,
+  "benchmark": "cm5-i2c-eco",
+  "upstream": "1f667ac525d6b29f66e28f75daefec7ee619c571",
+  "demo_git_tree": "eebb446163e39441b7a19b14b0b36d9b95cce498",
+  "cli_sha256": "6b90567c8fff38cb478b3d25da12799e18c2afbf5ff2d57a6b0a6b9b861ec3ed",
+  "native_runs": {
+    "version": {
+      "exit": 0,
+      "seconds": 0.422
+    },
+    "baseline netlist": {
+      "exit": 0,
+      "seconds": 10.453
+    },
+    "baseline erc": {
+      "exit": 5,
+      "seconds": 2.391
+    },
+    "baseline drc_and_parity": {
+      "exit": 5,
+      "seconds": 8.109
+    },
+    "eco netlist": {
+      "exit": 0,
+      "seconds": 6.25
+    },
+    "eco erc": {
+      "exit": 5,
+      "seconds": 2.484
+    },
+    "eco drc_and_parity": {
+      "exit": 5,
+      "seconds": 9.328
+    },
+    "faults netlist": {
+      "exit": 0,
+      "seconds": 6.031
+    },
+    "faults erc": {
+      "exit": 5,
+      "seconds": 1.625
+    },
+    "faults drc_and_parity": {
+      "exit": 5,
+      "seconds": 7.203
+    },
+    "eco gerbers": {
+      "exit": 0,
+      "seconds": 1.968
+    },
+    "eco drill": {
+      "exit": 0,
+      "seconds": 1.906
+    },
+    "eco glb board": {
+      "exit": 0,
+      "seconds": 2.344
+    },
+    "eco glb connector": {
+      "exit": 0,
+      "seconds": 3.234
+    },
+    "eco glb assembly-subset": {
+      "exit": 0,
+      "seconds": 14.312
+    }
+  },
+  "cases": {
+    "baseline": {
+      "native_netlist": {
+        "components": 89,
+        "nets": 218,
+        "pullups": {
+          "R501": [
+            "2k2",
+            "CM5IO:R_0402_1005Metric"
+          ],
+          "R502": [
+            "2k2",
+            "CM5IO:R_0402_1005Metric"
+          ]
+        },
+        "sensor_bus_members": {
+          "/IO/SCL": [
+            [
+              "D502",
+              "1"
+            ],
+            [
+              "J502",
+              "2"
+            ],
+            [
+              "Module301",
+              "56"
+            ],
+            [
+              "R502",
+              "2"
+            ],
+            [
+              "U1",
+              "4"
+            ]
+          ],
+          "/IO/SDA": [
+            [
+              "D502",
+              "2"
+            ],
+            [
+              "J502",
+              "1"
+            ],
+            [
+              "Module301",
+              "58"
+            ],
+            [
+              "R501",
+              "2"
+            ],
+            [
+              "U1",
+              "6"
+            ]
+          ]
+        }
+      },
+      "erc": {
+        "erc/error/bus_to_bus_conflict": 6,
+        "erc/warning/footprint_link_issues": 1,
+        "erc/warning/no_connect_connected": 1
+      },
+      "native_coverage": {
+        "erc": [
+          "error",
+          "warning"
+        ],
+        "drc_and_parity": [
+          "error",
+          "warning"
+        ]
+      },
+      "drc_and_parity": {
+        "schematic_parity/warning/extra_footprint": 1,
+        "schematic_parity/warning/footprint_symbol_mismatch": 19,
+        "violations/error/copper_edge_clearance": 2,
+        "violations/error/courtyards_overlap": 1,
+        "violations/warning/holes_co_located": 2,
+        "violations/warning/isolated_copper": 1,
+        "violations/warning/line_width": 24,
+        "violations/warning/silk_edge_clearance": 17,
+        "violations/warning/silk_over_copper": 22,
+        "violations/warning/silk_overlap": 30,
+        "violations/warning/solder_mask_bridge": 54,
+        "violations/warning/text_height": 24
+      },
+      "ignored_checks": [
+        {
+          "description": "Footprint has no courtyard defined",
+          "key": "missing_courtyard"
+        },
+        {
+          "description": "Track endpoint not centered on via",
+          "key": "track_not_centered_on_via"
+        },
+        {
+          "description": "Tuning profile track geometries",
+          "key": "tuning_profile_track_geometries"
+        },
+        {
+          "description": "Footprint doesn't match symbol's footprint filters",
+          "key": "footprint_filters_mismatch"
+        },
+        {
+          "description": "PTH inside courtyard",
+          "key": "pth_inside_courtyard"
+        },
+        {
+          "description": "NPTH inside courtyard",
+          "key": "npth_inside_courtyard"
+        },
+        {
+          "description": "Footprint component type doesn't match footprint pads",
+          "key": "footprint_type_mismatch"
+        }
+      ]
+    },
+    "eco": {
+      "native_netlist": {
+        "components": 89,
+        "nets": 218,
+        "pullups": {
+          "R501": [
+            "1k5",
+            "CM5IO:R_0402_1005Metric"
+          ],
+          "R502": [
+            "1k5",
+            "CM5IO:R_0402_1005Metric"
+          ]
+        },
+        "sensor_bus_members": {
+          "/IO/SCL": [
+            [
+              "D502",
+              "1"
+            ],
+            [
+              "J502",
+              "2"
+            ],
+            [
+              "Module301",
+              "56"
+            ],
+            [
+              "R502",
+              "2"
+            ],
+            [
+              "U1",
+              "4"
+            ]
+          ],
+          "/IO/SDA": [
+            [
+              "D502",
+              "2"
+            ],
+            [
+              "J502",
+              "1"
+            ],
+            [
+              "Module301",
+              "58"
+            ],
+            [
+              "R501",
+              "2"
+            ],
+            [
+              "U1",
+              "6"
+            ]
+          ]
+        }
+      },
+      "metrology": {
+        "footprints": 112,
+        "unique_footprint_ids": 60,
+        "unresolved_or_mismatched_pad_lists": [],
+        "spot_checks": {
+          "J502": {
+            "id": "CM5IO:JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical",
+            "pad_count_including_repeated_numbers": 6,
+            "matched_library_pad_numbers": true
+          },
+          "R501": {
+            "id": "CM5IO:R_0402_1005Metric",
+            "pad_count_including_repeated_numbers": 2,
+            "matched_library_pad_numbers": true
+          },
+          "R502": {
+            "id": "CM5IO:R_0402_1005Metric",
+            "pad_count_including_repeated_numbers": 2,
+            "matched_library_pad_numbers": true
+          },
+          "Module301": {
+            "id": "CM5IO:Raspberry-Pi-5-Compute-Module_GPIO",
+            "pad_count_including_repeated_numbers": 102,
+            "matched_library_pad_numbers": true
+          }
+        },
+        "declared_named_pcb_nets": 220,
+        "copper_layers": [
+          "F.Cu",
+          "In1.Cu",
+          "In2.Cu",
+          "In3.Cu",
+          "In4.Cu",
+          "B.Cu"
+        ],
+        "schematic_files": 8,
+        "segment": 1884,
+        "via": 444,
+        "arc": 200,
+        "zone": 14
+      },
+      "erc": {
+        "erc/error/bus_to_bus_conflict": 6,
+        "erc/warning/footprint_link_issues": 1,
+        "erc/warning/no_connect_connected": 1
+      },
+      "native_coverage": {
+        "erc": [
+          "error",
+          "warning"
+        ],
+        "drc_and_parity": [
+          "error",
+          "warning"
+        ]
+      },
+      "drc_and_parity": {
+        "schematic_parity/warning/extra_footprint": 1,
+        "schematic_parity/warning/footprint_symbol_mismatch": 19,
+        "violations/error/copper_edge_clearance": 2,
+        "violations/error/courtyards_overlap": 1,
+        "violations/warning/holes_co_located": 2,
+        "violations/warning/isolated_copper": 1,
+        "violations/warning/line_width": 24,
+        "violations/warning/silk_edge_clearance": 17,
+        "violations/warning/silk_over_copper": 22,
+        "violations/warning/silk_overlap": 30,
+        "violations/warning/solder_mask_bridge": 54,
+        "violations/warning/text_height": 24
+      },
+      "ignored_checks": [
+        {
+          "description": "Footprint has no courtyard defined",
+          "key": "missing_courtyard"
+        },
+        {
+          "description": "Track endpoint not centered on via",
+          "key": "track_not_centered_on_via"
+        },
+        {
+          "description": "Tuning profile track geometries",
+          "key": "tuning_profile_track_geometries"
+        },
+        {
+          "description": "Footprint doesn't match symbol's footprint filters",
+          "key": "footprint_filters_mismatch"
+        },
+        {
+          "description": "PTH inside courtyard",
+          "key": "pth_inside_courtyard"
+        },
+        {
+          "description": "NPTH inside courtyard",
+          "key": "npth_inside_courtyard"
+        },
+        {
+          "description": "Footprint component type doesn't match footprint pads",
+          "key": "footprint_type_mismatch"
+        }
+      ]
+    },
+    "faults": {
+      "native_netlist": {
+        "components": 89,
+        "nets": 219,
+        "pullups": {
+          "R501": [
+            "1k5",
+            "CM5IO:R_0402_1005Metric"
+          ],
+          "R502": [
+            "1k5",
+            "CM5IO:R_0402_1005Metric"
+          ]
+        },
+        "sensor_bus_members": {
+          "/IO/SCL": [
+            [
+              "D502",
+              "1"
+            ],
+            [
+              "J502",
+              "2"
+            ],
+            [
+              "Module301",
+              "56"
+            ],
+            [
+              "R502",
+              "2"
+            ],
+            [
+              "U1",
+              "4"
+            ]
+          ],
+          "/IO/SDA": [
+            [
+              "D502",
+              "2"
+            ],
+            [
+              "J502",
+              "1"
+            ],
+            [
+              "Module301",
+              "58"
+            ],
+            [
+              "U1",
+              "6"
+            ]
+          ]
+        }
+      },
+      "erc": {
+        "erc/error/bus_to_bus_conflict": 6,
+        "erc/error/pin_not_connected": 1,
+        "erc/warning/footprint_link_issues": 1,
+        "erc/warning/no_connect_connected": 1
+      },
+      "native_coverage": {
+        "erc": [
+          "error",
+          "warning"
+        ],
+        "drc_and_parity": [
+          "error",
+          "warning"
+        ]
+      },
+      "drc_and_parity": {
+        "schematic_parity/warning/extra_footprint": 1,
+        "schematic_parity/warning/footprint_symbol_mismatch": 20,
+        "schematic_parity/warning/net_conflict": 1,
+        "violations/error/copper_edge_clearance": 2,
+        "violations/error/courtyards_overlap": 1,
+        "violations/error/track_width": 1,
+        "violations/warning/holes_co_located": 2,
+        "violations/warning/isolated_copper": 1,
+        "violations/warning/line_width": 24,
+        "violations/warning/silk_edge_clearance": 17,
+        "violations/warning/silk_over_copper": 22,
+        "violations/warning/silk_overlap": 30,
+        "violations/warning/solder_mask_bridge": 54,
+        "violations/warning/text_height": 24
+      },
+      "ignored_checks": [
+        {
+          "description": "Footprint has no courtyard defined",
+          "key": "missing_courtyard"
+        },
+        {
+          "description": "Track endpoint not centered on via",
+          "key": "track_not_centered_on_via"
+        },
+        {
+          "description": "Tuning profile track geometries",
+          "key": "tuning_profile_track_geometries"
+        },
+        {
+          "description": "Footprint doesn't match symbol's footprint filters",
+          "key": "footprint_filters_mismatch"
+        },
+        {
+          "description": "PTH inside courtyard",
+          "key": "pth_inside_courtyard"
+        },
+        {
+          "description": "NPTH inside courtyard",
+          "key": "npth_inside_courtyard"
+        },
+        {
+          "description": "Footprint component type doesn't match footprint pads",
+          "key": "footprint_type_mismatch"
+        }
+      ]
+    }
+  },
+  "cli_version": "11.0.0",
+  "fault_witnesses": {
+    "narrow_SCL_trace": {
+      "baseline": 0,
+      "eco": 0,
+      "faults": 1
+    },
+    "open_SDA_pullup": {
+      "baseline": 0,
+      "eco": 0,
+      "faults": 1
+    },
+    "R501_board_schematic_mismatch": {
+      "baseline": 0,
+      "eco": 0,
+      "faults": 2
+    }
+  },
+  "review_exports": {
+    "gerber_files": [
+      "CM5_MINIMA_3-B_Cu.gbr",
+      "CM5_MINIMA_3-B_Mask.gbr",
+      "CM5_MINIMA_3-B_Silkscreen.gbr",
+      "CM5_MINIMA_3-Edge_Cuts.gbr",
+      "CM5_MINIMA_3-F_Cu.gbr",
+      "CM5_MINIMA_3-F_Mask.gbr",
+      "CM5_MINIMA_3-F_Silkscreen.gbr",
+      "CM5_MINIMA_3-In1_Cu.gbr",
+      "CM5_MINIMA_3-In2_Cu.gbr",
+      "CM5_MINIMA_3-In3_Cu.gbr",
+      "CM5_MINIMA_3-In4_Cu.gbr"
+    ],
+    "drill_files": [
+      "CM5_MINIMA_3-NPTH.drl",
+      "CM5_MINIMA_3-PTH.drl"
+    ],
+    "glb": {
+      "board": {
+        "bytes": 169324,
+        "nodes": 2,
+        "meshes": 1,
+        "primitives": 104
+      },
+      "connector": {
+        "bytes": 346980,
+        "nodes": 4,
+        "meshes": 2,
+        "primitives": 355
+      },
+      "assembly-subset": {
+        "bytes": 3828968,
+        "nodes": 21,
+        "meshes": 10,
+        "primitives": 9823
+      }
+    }
+  },
+  "pass": true
+}
