@@ -1,6 +1,6 @@
 # Linux portability verification
 
-**Checkpoint:** `e6627cdc84cb8374ac9148779dc84815ac5f48b8` (2026-12-22), private ALAM CAD source branch. This is **component-level Linux evidence**, not an Ubuntu desktop binary or a full native build.
+**Checkpoint:** `e6627cdc84cb8374ac9148779dc84815ac5f48b8` (2026-12-22), ALAM CAD source branch (then private, now public). This is **component-level Linux evidence**, not an Ubuntu desktop binary or a full native build.
 
 | Check | Result and scope |
 | --- | --- |
@@ -38,3 +38,9 @@ g++ -std=c++17 -O1 -Wall -Wextra -pedantic alam-cad/editing/test_policy.cpp -o "
 The semantic test compiled temporary FileDescriptorSet data from the five pinned KiCad proto sources and standard well-known types, not generated Python source modules. The separate wire environment used `grpcio-tools==1.76.0` (libprotoc 31.1) and `protobuf==6.33.6` with binary wheels. Provide `protoc` on PATH, `PROTOBUF_INCLUDE` set to grpc_tools' `_proto` directory, and run `python -I -B -m unittest discover -s alam-cad/semantic_snapshot -p test_net_snapshot.py` from that environment. See [adapter details](../alam-cad/semantic_snapshot/README.md).
 
 **Standard libraries:** a compact fixture passed the actual pinned upstream symbol packer and checked both official tables (223 symbols, 155 footprints) with representative local members. Reinstalling identical bytes was a no-op; a changed destination table was refused and preserved. That fixture does not claim a full real-library install.
+
+## Full stock-library staging check
+
+At source checkpoint `0f4fe34392f843abc56c1162551491bae059a1e5`, the committed Linux helper fetched the three pinned official source repositories (symbols, footprints and templates) and staged the actual libraries into a fresh disposable prefix on Debian. In 117 seconds it installed 15,878 new files, totaling 393,459,553 bytes. All 223 default symbol-table entries and 155 footprint-table entries resolved to staged libraries, and the three upstream notices were present. A separate `stage_libraries.py ROOT --verify-only` invocation passed on that prefix.
+
+This verifies standard library packaging with the real datasets, not a linked ALAM CAD application or an Ubuntu desktop launch. The optional full 3D model collection was not staged. No user library tables were modified.

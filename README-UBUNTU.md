@@ -2,9 +2,9 @@
 
 This is the **complete native source**, not a Windows executable or an MCP-only overlay. The standard upstream symbol, footprint and 3D model libraries are separate KiCad projects, not part of the application source. Existing user designs, private data, build caches and produced executables were not added. Begin with [the feature and architecture handoff](Astra-Handoff/README.md).
 
-## Get the private source
+## Clone the public source
 
-Use the GitHub account with access to this private repository and its normal HTTPS credential manager or SSH login. Do not embed a token in the URL.
+No GitHub account, SSH key or access token is needed to clone this public source. Select the `alam-cad-source` branch explicitly: the default branch is a Windows CI kit, not the application.
 
 ```bash
 git clone --branch alam-cad-source --single-branch https://github.com/Omnicode786/alam-cad-windows-build.git alam-cad
@@ -14,7 +14,7 @@ git rev-parse HEAD
 python3 Astra-Handoff/validate_capabilities.py
 ```
 
-The repository's default branch is the independent Windows build job. This source branch contains a full snapshot of KiCad `1f667ac525d6b29f66e28f75daefec7ee619c571` plus ALAM CAD checkpoint `e32e91311edddf724db754602f2acd6a40c5ce9d` and subsequent packaging documentation/recipes. The pinned upstream root tree is `4c62ae0cd6f7fdc1a3422ab86cceaa6bd8f6d11a`; it is the parent snapshot's exact tree so the registry can validate source paths offline. Use the normal clone above, **not** `--depth 1`, to retain the parent tree. Upstream history and release tags are not included in this compact source branch. For the original, see [KiCad source](https://gitlab.com/kicad/code/kicad). A release build without upstream annotated tags falls back to `11.0.0-rc1` in `cmake/KiCadVersion.cmake`; the CLI still reports the actual private branch build commit. It is not an official KiCad release.
+The repository's default branch is the independent Windows build job. This source branch contains a full snapshot of KiCad `1f667ac525d6b29f66e28f75daefec7ee619c571` plus ALAM CAD checkpoint `e32e91311edddf724db754602f2acd6a40c5ce9d` and subsequent packaging documentation/recipes. The pinned upstream root tree is `4c62ae0cd6f7fdc1a3422ab86cceaa6bd8f6d11a`; it is the parent snapshot's exact tree so the registry can validate source paths offline. Use the normal clone above, **not** `--depth 1`, to retain the parent tree. Upstream history and release tags are not included in this compact source branch. For the original, see [KiCad source](https://gitlab.com/kicad/code/kicad). A release build without upstream annotated tags falls back to `11.0.0-rc1` in `cmake/KiCadVersion.cmake`; the CLI still reports the actual source branch build commit. It is not an official KiCad release.
 
 ## Dependencies
 
@@ -104,6 +104,6 @@ docker run --rm --network none --user "$(id -u):$(id -g)" -e HOME=/work/home \
 
 The native manager's executable is still named `kicad`; its manager and first-run display branding is ALAM CAD. The local MCP remains read-only. For its SDK smoke and optional journal configuration, see [MCP docs](alam-cad/mcp_stdio/README.md). Previous Linux proof was **three native translation units**, not a linked Ubuntu GUI; real ERC/DRC/parity was previously exercised with stock KiCad. Treat each freshly built fork executable and its tests as separate evidence. Keep the full logs and note skips distinctly. No fabrication or live-edit capability is implied.
 
-Windows CI source and the precise overlay manifest are under [Astra-Handoff/Windows-Cloud](Astra-Handoff/Windows-Cloud/). To reproduce the small Windows overlay on demand, run `python3 Astra-Handoff/Windows-Cloud/reproduce_release_overlay.py NEW_OUTPUT_DIRECTORY`; the helper reads Git blobs, validates all 31 source hashes, and will only write the expected ZIP/base64 into a new directory. The separate private CI branch already has its own inputs. None of these commands publish or start a CI run.
+Windows CI source and the precise overlay manifest are under [Astra-Handoff/Windows-Cloud](Astra-Handoff/Windows-Cloud/). To reproduce the small Windows overlay on demand, run `python3 Astra-Handoff/Windows-Cloud/reproduce_release_overlay.py NEW_OUTPUT_DIRECTORY`; the helper reads Git blobs, validates all 31 source hashes, and will only write the expected ZIP/base64 into a new directory. The separate `main` branch has its own CI inputs. The [Windows release dispatch](https://github.com/Omnicode786/alam-cad-windows-build/actions/runs/50994183715) started when the repository was private. A fresh dispatch after publication is not enabled by that run: the existing workflow checks for a private-repository event. Cloning or building locally does not start CI.
 
-[Linux validation evidence and reproducible component tests](Astra-Handoff/LINUX-PORTABILITY-VERIFICATION.md). The stock library helper fetches the exact symbols, footprints and templates shipped by the Windows recipe from official KiCad repositories; it stages into the private prefix, fixes versioned default table URIs, refuses to replace differing files, verifies 223 symbol-library entries and 155 footprint-library entries, and leaves optional large 3D model data out. It does not overwrite your personal library tables.
+[Linux validation evidence and reproducible component tests](Astra-Handoff/LINUX-PORTABILITY-VERIFICATION.md). A complete standard-library staging run on Debian finished in 117 seconds and was independently rechecked; it was not a full Ubuntu application build. The stock library helper fetches the exact symbols, footprints and templates shipped by the Windows recipe from official KiCad repositories; it stages into the private prefix, fixes versioned default table URIs, refuses to replace differing files, verifies 223 symbol-library entries and 155 footprint-library entries, and leaves optional large 3D model data out. It does not overwrite your personal library tables.
