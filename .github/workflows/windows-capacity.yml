@@ -1,0 +1,28 @@
+name: Windows capacity (no fork source)
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: alam-windows-capacity
+  cancel-in-progress: false
+jobs:
+  measure:
+    if: github.event.repository.private && github.ref_name == github.event.repository.default_branch
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - name: Inspect runner capacity and installed tools
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RUNNER_ENVIRONMENT -ne 'github-hosted' -or $env:RUNNER_OS -ne 'Windows' -or $env:RUNNER_ARCH -ne 'X64') { throw 'Unexpected runner' }
+          $event = Get-Content -LiteralPath $env:GITHUB_EVENT_PATH -Raw | ConvertFrom-Json
+          if (!$event.repository.private) { throw 'Private project only' }
+          $lines = @("Image: $env:ImageOS $env:ImageVersion", "Workspace: $env:GITHUB_WORKSPACE")
+          $lines += [IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady } | ForEach-Object { '{0} free={1:N2} GiB total={2:N2} GiB' -f $_.Name, ($_.AvailableFreeSpace/1GB), ($_.TotalSize/1GB) }
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion
+          $lines += "MSVC: $vs"
+          $lines += (& cmake --version | Select-Object -First 1)
+          $lines += "Ninja: $(& ninja --version)"
+          $lines | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY
